@@ -1,4 +1,4 @@
-html lang="en">
+>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -285,7 +285,7 @@ async function initListeners() {
   attachListener('pk_quickBoard', 'quickBoard', 'quickBoard');
   attachListener('pk_categories', 'categories', 'categories');
   attachListener('pk_applications', 'applications', 'applications');
-}
+renderAll }
       // 5. Listen Site Settings
       onSnapshot(doc(db, 'pk_siteSettings', 'main'), (snap) => {
         if(snap.exists()) {
