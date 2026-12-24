@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pakistan Jobs Hub - Official Career & Recruitment Portal</title>
+  <title>Pakistan Jobs Hub - Comprehensive National Career Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -25,7 +25,7 @@
   <div class="bg-emerald-950 text-emerald-100 text-xs sm:text-sm py-2 px-4 shadow">
     <div class="max-w-7xl mx-auto flex items-center gap-3 overflow-hidden">
       <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-[10px] uppercase shrink-0">Official Notice</span>
-      <p id="noticeText" class="truncate">All recruitments are processed through official channels. Check fee guidelines before submission.</p>
+      <p id="noticeText" class="truncate">All recruitments are processed through official channels. Verify fee guidelines before submitting applications.</p>
     </div>
   </div>
 
@@ -40,13 +40,16 @@
         </div>
       </a>
       
-      <nav class="flex items-center gap-2 sm:gap-4 text-sm font-medium">
+      <nav class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm font-medium">
         <button onclick="filterCategory('All')" id="btn-All" class="px-3 py-1.5 rounded-lg bg-white/20 transition">All Careers</button>
         <button onclick="filterCategory('Government')" id="btn-Government" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Govt</button>
         <button onclick="filterCategory('Private')" id="btn-Private" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Private</button>
         <button onclick="filterCategory('Online')" id="btn-Online" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Online</button>
         <button onclick="filterCategory('Banking')" id="btn-Banking" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Banking</button>
         <button onclick="filterCategory('Forces')" id="btn-Forces" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Forces</button>
+        <button onclick="filterCategory('Healthcare')" id="btn-Healthcare" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Healthcare</button>
+        <button onclick="filterCategory('Education')" id="btn-Education" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Education</button>
+        <button onclick="filterCategory('NGO/Contracts')" id="btn-NGO/Contracts" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">NGO & Contracts</button>
         
         <!-- Discreet Admin Link -->
         <a href="admin.html" class="text-slate-200 hover:text-white text-xs opacity-40 hover:opacity-100 transition ml-2">Admin</a>
@@ -55,10 +58,10 @@
   </header>
 
   <!-- Hero Section -->
-  <section class="bg-gradient-to-br from-primary via-secondary to-slate-900 text-white py-14 px-4 shadow-inner">
+  <section class="bg-gradient-to-br from-primary via-secondary to-slate-900 text-white py-16 px-4 shadow-inner">
     <div class="max-w-4xl mx-auto text-center">
       <h2 class="text-3xl sm:text-5xl font-extrabold mb-4 leading-tight">Your Gateway to Official & Verified Careers</h2>
-      <p class="text-emerald-100 text-sm sm:text-base mb-8 max-w-2xl mx-auto">Access national government vacancies, corporate enterprises, armed forces, banking sectors, and global remote opportunities.</p>
+      <p class="text-emerald-100 text-sm sm:text-base mb-8 max-w-2xl mx-auto">Access national government vacancies, corporate enterprises, armed forces, banking sectors, healthcare, education, and global remote opportunities.</p>
 
       <!-- Search & Filter Bar -->
       <div class="bg-white p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3 text-slate-800">
@@ -71,6 +74,8 @@
           <option value="Rawalpindi">Rawalpindi</option>
           <option value="Peshawar">Peshawar</option>
           <option value="Quetta">Quetta</option>
+          <option value="Multan">Multan</option>
+          <option value="Faisalabad">Faisalabad</option>
           <option value="Remote">Remote</option>
         </select>
         <button onclick="applyFilters()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl transition">Search</button>
@@ -91,7 +96,7 @@
           <strong id="stat-pvt" class="text-lg">0</strong>
         </div>
         <div class="bg-white/10 rounded-xl p-3 backdrop-blur border border-white/10">
-          <span class="block text-emerald-200">Remote Opportunities</span>
+          <span class="block text-emerald-200">Remote & Others</span>
           <strong id="stat-online" class="text-lg">0</strong>
         </div>
       </div>
@@ -129,7 +134,7 @@
           </div>
         </div>
         <p class="text-sm text-slate-300 leading-relaxed mb-6">
-          Some government and corporate recruitments require a mandatory non-refundable processing fee. Please ensure you deposit the exact fee amount in the designated official accounts before submitting your application form.
+          Depending on the department, a mandatory non-refundable processing fee may apply. Please check the specific fee amount within the Job Detail modal. Ensure you deposit the exact fee amount in the designated official accounts before submitting your application form.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -150,7 +155,7 @@
           </div>
         </div>
         
-        <p class="text-xs text-slate-500 mt-6">* Note: Keep the transaction receipt / SMS screenshot safe as it may be required during verification.</p>
+        <p class="text-xs text-slate-500 mt-6">* Note: Keep the transaction receipt / SMS screenshot safe as it will be required during verification.</p>
       </div>
     </section>
 
@@ -183,7 +188,12 @@
           <div><span class="text-slate-400 block text-xs">Location</span><strong id="mCity" class="text-slate-800"></strong></div>
           <div><span class="text-slate-400 block text-xs">Salary / Pay</span><strong id="mSalary" class="text-slate-800"></strong></div>
           <div><span class="text-slate-400 block text-xs">Deadline</span><strong id="mDeadline" class="text-rose-600"></strong></div>
-          <div><span class="text-slate-400 block text-xs">Qualification</span><strong id="mEducation" class="text-slate-800"></strong></div>
+          <div><span class="text-slate-400 block text-xs">Application Fee</span><strong id="mFee" class="text-slate-800 text-amber-600"></strong></div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-800 mb-1">Qualification</h4>
+          <p id="mEducation" class="text-sm text-slate-600"></p>
         </div>
 
         <div>
@@ -270,6 +280,7 @@
         salary: "PKR 95,000 - 130,000",
         education: "Masters / BS (16 Years)",
         deadline: "2027-01-25",
+        fee: "PKR 300",
         description: "Official federal administration, project coordination, and policy operational management across federal ministries. Direct recruitment via FPSC framework."
       },
       {
@@ -281,6 +292,7 @@
         salary: "PKR 350,000 - 550,000",
         education: "BS Computer Science",
         deadline: "2027-01-20",
+        fee: "Free",
         description: "Develop enterprise-grade cloud applications using modern front-end and back-end architectures. Minimum 3 years of production experience required."
       },
       {
@@ -292,6 +304,7 @@
         salary: "PKR 80,000 - 120,000",
         education: "Bachelor's Degree",
         deadline: "2027-01-30",
+        fee: "Free",
         description: "Manage global customer support tickets via enterprise CRM systems. Stable fiber internet and strong written communication in English required."
       },
       {
@@ -303,6 +316,7 @@
         salary: "PKR 55,000 - 85,000",
         education: "BA / BSc / BS",
         deadline: "2027-01-18",
+        fee: "PKR 500",
         description: "Maintain civil order, field investigations, and administrative policing duties. Meeting physical and medical standards is mandatory."
       },
       {
@@ -314,6 +328,7 @@
         salary: "PKR 90,000 - 125,000",
         education: "BBA / MBA / M.Com",
         deadline: "2027-01-15",
+        fee: "Free",
         description: "Handle branch retail operations, customer documentation, compliance audits, and account portfolio management."
       },
       {
@@ -325,17 +340,19 @@
         salary: "PKR 100,000 - 160,000",
         education: "Any Masters / Bachelors",
         deadline: "2027-02-01",
+        fee: "Free",
         description: "Formulate and execute international content marketing, technical SEO, and organic growth strategies remotely."
       },
       {
         id: 7,
         title: "Medical Officer (BPS-17)",
         org: "Primary & Secondary Healthcare",
-        category: "Government",
+        category: "Healthcare",
         city: "Multan",
         salary: "PKR 110,000 - 150,000",
         education: "MBBS (PMDC Registered)",
         deadline: "2027-01-28",
+        fee: "PKR 1,000",
         description: "Provide primary healthcare services, emergency response, and patient management at district health facilities."
       },
       {
@@ -346,33 +363,4 @@
         city: "Islamabad",
         salary: "PKR 200,000 - 300,000",
         education: "BS Data Science / CS",
-        deadline: "2027-02-05",
-        description: "Analyze large scale telecom datasets, build interactive dashboards, and derive actionable business insights."
-      },
-      {
-        id: 9,
-        title: "General Duty Medical Assistant (GDMA)",
-        org: "Pakistan Army Medical Corps",
-        category: "Forces",
-        city: "Rawalpindi",
-        salary: "PKR 45,000 - 65,000",
-        education: "FSc Pre-Medical",
-        deadline: "2027-02-10",
-        description: "Assist medical staff in military hospitals, handle field medical units, and manage patient triage."
-      }
-    ];
-
-    let activeCategory = "All";
-
-    function getJobs() {
-      const saved = localStorage.getItem("pjh_jobs");
-      if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
-      }
-      localStorage.setItem("pjh_jobs", JSON.stringify(defaultJobs));
-      return defaultJobs;
-    }
-
-    function loadNotice() {
-      const notice = localStorage.getItem("pji_notice");
-      if (notice && notice.trim() !
+        dea
