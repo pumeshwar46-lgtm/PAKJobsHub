@@ -81,7 +81,7 @@
         <button onclick="logout()" class="text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 font-bold px-4 py-2 rounded-xl transition border border-rose-200">Logout</button>
       </div>
 
-      <!-- Dashboard Section (Default Active) -->
+      <!-- Dashboard Section -->
       <section id="sec-dashboard" class="space-y-8">
         <!-- Stats Row -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -243,7 +243,7 @@
               </div>
 
               <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Bank Account Title & Title (HBL)</label>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Bank Account Title (HBL)</label>
                 <input type="text" id="feeBankName" required class="w-full border rounded-xl px-4 py-2.5 text-sm" placeholder="Pakistan Jobs Hub - HBL Corporate Branch" />
               </div>
               <div class="sm:col-span-2">
@@ -279,7 +279,9 @@
     </main>
   </div>
 
-  <script>
+ <script>
+    <script>
+   const ADMIN_PIN = "2245"; 
     // LocalStorage Default Data
     const defaultJobs = [
       {
@@ -376,4 +378,4 @@
         education: "BS Data Science / CS",
         deadline: "2027-02-05",
         fee: "Free",
-        de
+        description: "Analyze large
