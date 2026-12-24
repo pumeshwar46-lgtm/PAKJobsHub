@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Pakistan Jobs Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #1e3a8a 0%, #047857 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="gradient-bg text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 font-extrabold flex items-center justify-center text-lg shadow">AD</span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Admin Dashboard</h1>
+          <p class="text-[11px] text-emerald-100">Manage Jobs &amp; Notice Board</p>
+        </div>
+      </div>
+      <a href="index.html" class="bg-white text-slate-900 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-emerald-50 transition shadow">View Live Site</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+
+    <!-- Notice Bar Control -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <h2 class="text-lg font-bold mb-3">Update Top Notice Bar</h2>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="noticeInput" type="text" placeholder="Enter announcement text shown at the top of index.html..." class="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button onclick="saveNotice()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">Save Notice</button>
+      </div>
+      <p id="noticeMsg" class="text-xs text-emerald-600 font-medium mt-2 hidden">Notice updated successfully!</p>
+    </section>
+
+    <!-- Add New Job Form -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <h2 class="text-lg font-bold mb-4">Add New Job</h2>
+      <form id="jobForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <input id="jTitle" type="text" required placeholder="Job Title (e.g. Inspector BPS-16)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jOrg" type="text" required placeholder="Organization / Department" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="jCategory" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="Government">Government</option>
+          <option value="Private">Private</option>
+          <option value="Online">Online</option>
+        </select>
+        <input id="jCity" type="text" required placeholder="City (e.g. Islamabad / Remote)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jSalary" type="text" placeholder="Salary (e.g. PKR 80,000 - 120,000)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jDeadline" type="date" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jEducation" type="text" placeholder="Education (e.g. BS / Masters)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jPosts" type="text" placeholder="No. of Posts (e.g. 15)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jApplyUrl" type="url" placeholder="Official Apply URL (https://...)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <textarea id="jDesc" required rows="3" placeholder="Full job description, eligibility, and instructions..." class="sm:col-span-2 lg:col-span-3 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+          <button type="submit" class="bg-slate-900 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">Publish Job</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Existing Jobs Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold">Manage Posted Jobs</h2>
+        <span id="totalJobsBadge" class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">0 Jobs</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-3 px-2">Title</th>
+              <th class="py-3 px-2">Organization</th>
+              <th class="py-3 px-2">Category</th>
+              <th class="py-3 px-2">City</th>
+              <th class="py-3 px-2">Deadline</th>
+              <th class="py-3 px-2 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function getJobs() {
+      const saved = localStorage.getItem("pjh_jobs");
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return [];
+    }
+
+    function saveJobs(jobs) {
+      localStorage.setItem("pjh_jobs", JSON.stringify(jobs));
+      renderTable();
+    }
+
+    function saveNotice() {
+      const val = document.getElementById("noticeInput").value.trim();
+      localStorage.setItem("pjh_notice", val);
+      const msg = document.getElementById("noticeMsg");
+      msg.classList.remove("hidden");
+      setTimeout(() => msg.classList.add("hidden"), 2500);
+    }
+
+    function deleteJob(id) {
+      const jobs = getJobs().filter(j => j.id !== id);
+      saveJobs(jobs);
+    }
+
+    function renderTable() {
+      const jobs = getJobs();
+      document.getElementById("totalJobsBadge").textContent = `${jobs.length} Jobs`;
+      const tbody = document.getElementById("jobsTableBody");
+      if (jobs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No jobs posted yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = jobs.map(j => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-2 font-semibold text-slate-900">${j.title}</td>
+          <td class="py-3 px-2 text-slate-600">${j.org}</td>
+          <td class="py-3 px-2"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100">${j.category}</span></td>
+          <td class="py-3 px-2 text-slate-600">${j.city}</td>
+          <td class="py-3 px-2 text-rose-600 text-xs font-medium">${j.deadline || 'Open'}</td>
+          <td class="py-3 px-2 text-right">
+            <button onclick="deleteJob(${j.id})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 rounded hover:bg-rose-50">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("jobForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const jobs = getJobs();
+      const newJob = {
+        id: Date.now(),
+        title: document.getElementById("jTitle").value.trim(),
+        org: document.getElementById("jOrg").value.trim(),
+        category: document.getElementById("jCategory").value,
+        city: document.getElementById("jCity").value.trim(),
+        type: "Full-Time",
+        salary: document.getElementById("jSalary").value.trim() || "Market Competitive",
+        deadline: document.getElementById("jDeadline").value || "Open",
+        education: document.getElementById("jEducation").value.trim() || "Graduate",
+        posts: document.getElementById("jPosts").value.trim() || "Multiple",
+        applyUrl: document.getElementById("jApplyUrl").value.trim() || "#",
+        description: document.getElementById("jDesc").value.trim()
+      };
+      jobs.unshift(newJob);
+      saveJobs(jobs);
+      this.reset();
+    });
+
+    document.getElementById("noticeInput").value = localStorage.getItem("pjh_notice") || "";
+    renderTable();
+  </script>
+</body>
+</html>
