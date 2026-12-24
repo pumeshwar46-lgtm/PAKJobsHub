@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - Pakistan Jobs Hub</title>
+  <title>VIP Admin Panel - Pakistan Jobs Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .gradient-bg {
@@ -13,14 +13,26 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
 
+  <!-- PIN Protection Modal -->
+  <div id="pinModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">🔒</div>
+      <h2 class="text-xl font-bold text-slate-900">Admin Authentication</h2>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Enter PIN to access dashboard (Default: 1234)</p>
+      <input id="pinInput" type="password" maxlength="6" class="w-full text-center border-2 border-slate-300 rounded-xl px-4 py-3 text-2xl font-bold tracking-widest focus:outline-none focus:border-emerald-600 mb-4" placeholder="••••" />
+      <button onclick="checkPin()" class="w-full gradient-bg text-white font-semibold py-3 rounded-xl shadow hover:opacity-95 transition">Unlock Dashboard</button>
+      <p id="pinError" class="text-xs text-rose-600 font-medium mt-3 hidden">Invalid PIN. Try again.</p>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="gradient-bg text-white shadow-lg sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 font-extrabold flex items-center justify-center text-lg shadow">AD</span>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight">Admin Dashboard</h1>
-          <p class="text-[11px] text-emerald-100">Manage Jobs &amp; Notice Board</p>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">VIP Admin Dashboard</h1>
+          <p class="text-[11px] text-emerald-100">Full Control • Jobs, Notice & Edits</p>
         </div>
       </div>
       <a href="index.html" class="bg-white text-slate-900 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-emerald-50 transition shadow">View Live Site</a>
@@ -28,7 +40,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
-
+    
     <!-- Notice Bar Control -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
       <h2 class="text-lg font-bold mb-3">Update Top Notice Bar</h2>
@@ -41,9 +53,9 @@
 
     <!-- Add New Job Form -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <h2 class="text-lg font-bold mb-4">Add New Job</h2>
+      <h2 class="text-lg font-bold mb-4">Post New Opportunity</h2>
       <form id="jobForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <input id="jTitle" type="text" required placeholder="Job Title (e.g. Inspector BPS-16)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="jTitle" type="text" required placeholder="Job Title (e.g. Assistant Director BPS-17)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <input id="jOrg" type="text" required placeholder="Organization / Department" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <select id="jCategory" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="Government">Government</option>
@@ -63,7 +75,7 @@
       </form>
     </section>
 
-    <!-- Existing Jobs Table -->
+    <!-- Existing Jobs Table with Edit & Delete -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-bold">Manage Posted Jobs</h2>
@@ -78,17 +90,59 @@
               <th class="py-3 px-2">Category</th>
               <th class="py-3 px-2">City</th>
               <th class="py-3 px-2">Deadline</th>
-              <th class="py-3 px-2 text-right">Action</th>
+              <th class="py-3 px-2 text-right">Actions</th>
             </tr>
           </thead>
           <tbody id="jobsTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
-
   </main>
 
+  <!-- Edit Job Modal -->
+  <div id="editModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-xl font-bold text-slate-900">Edit Job details</h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="editForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="hidden" id="editId" />
+        <input id="editTitle" type="text" required placeholder="Job Title" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="editOrg" type="text" required placeholder="Organization" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <select id="editCategory" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
+          <option value="Government">Government</option>
+          <option value="Private">Private</option>
+          <option value="Online">Online</option>
+        </select>
+        <input id="editCity" type="text" required placeholder="City" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="editSalary" type="text" placeholder="Salary" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="editDeadline" type="date" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="editEducation" type="text" placeholder="Education" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="editPosts" type="text" placeholder="Number of posts" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="editApplyUrl" type="url" placeholder="Apply URL" class="col-span-1 sm:col-span-2 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <textarea id="editDesc" required rows="3" placeholder="Full Description" class="col-span-1 sm:col-span-2 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+        <div class="col-span-1 sm:col-span-2 flex justify-end gap-3 pt-3">
+          <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const ADMIN_PIN = "1234";
+
+    function checkPin() {
+      const enteredPIN = document.getElementById("pinInput").value.trim();
+      const errorMsg = document.getElementById("pinError");
+      if (enteredPIN === ADMIN_PIN) {
+        document.getElementById("pinModal").style.display = "none";
+      } else {
+        errorMsg.classList.remove("hidden");
+      }
+    }
+
     function getJobs() {
       const saved = localStorage.getItem("pjh_jobs");
       if (saved) {
@@ -104,7 +158,7 @@
 
     function saveNotice() {
       const val = document.getElementById("noticeInput").value.trim();
-      localStorage.setItem("pjh_notice", val);
+      localStorage.setItem("pji_notice", val);
       const msg = document.getElementById("noticeMsg");
       msg.classList.remove("hidden");
       setTimeout(() => msg.classList.add("hidden"), 2500);
@@ -114,6 +168,57 @@
       const jobs = getJobs().filter(j => j.id !== id);
       saveJobs(jobs);
     }
+
+    function openEditModal(id) {
+      const jobs = getJobs();
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+
+      document.getElementById("editId").value = job.id;
+      document.getElementById("editTitle").value = job.title;
+      document.getElementById("editOrg").value = job.org;
+      document.getElementById("editCategory").value = job.category;
+      document.getElementById("editCity").value = job.city;
+      document.getElementById("editSalary").value = job.salary || "";
+      document.getElementById("editDeadline").value = job.deadline || "";
+      document.getElementById("editEducation").value = job.education || "";
+      document.getElementById("editPosts").value = job.posts || "";
+      document.getElementById("editApplyUrl").value = job.applyUrl || "";
+      document.getElementById("editDesc").value = job.description;
+
+      document.getElementById("editModal").classList.remove("hidden");
+      document.getElementById("editModal").classList.add("flex");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+      document.getElementById("editModal").classList.remove("flex");
+    }
+
+    document.getElementById("editForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById("editId").value);
+      const jobs = getJobs();
+      const index = jobs.findIndex(j => j.id === id);
+      if (index !== -1) {
+        jobs[index] = {
+          id: id,
+          title: document.getElementById("editTitle").value.trim(),
+          org: document.getElementById("editOrg").value.trim(),
+          category: document.getElementById("editCategory").value,
+          city: document.getElementById("editCity").value.trim(),
+          type: "Full-Time",
+          salary: document.getElementById("editSalary").value.trim() || "",
+          deadline: document.getElementById("editDeadline").value,
+          education: document.getElementById("editEducation").value.trim() || "",
+          posts: document.getElementById("editPosts").value.trim() || "",
+          applyUrl: document.getElementById("editApplyUrl").value.trim() || "",
+          description: document.getElementById("editDesc").value.trim()
+        };
+        saveJobs(jobs);
+        closeEditModal();
+      }
+    });
 
     function renderTable() {
       const jobs = getJobs();
@@ -130,7 +235,8 @@
           <td class="py-3 px-2"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100">${j.category}</span></td>
           <td class="py-3 px-2 text-slate-600">${j.city}</td>
           <td class="py-3 px-2 text-rose-600 text-xs font-medium">${j.deadline || 'Open'}</td>
-          <td class="py-3 px-2 text-right">
+          <td class="py-3 px-2 text-right space-x-2">
+            <button onclick="openEditModal(${j.id})" class="text-emerald-600 hover:text-emerald-800 text-xs font-bold px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
             <button onclick="deleteJob(${j.id})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 rounded hover:bg-rose-50">Delete</button>
           </td>
         </tr>
@@ -159,7 +265,7 @@
       this.reset();
     });
 
-    document.getElementById("noticeInput").value = localStorage.getItem("pjh_notice") || "";
+    document.getElementById("noticeInput").value = localStorage.getItem("pji_notice") || "";
     renderTable();
   </script>
 </body>
