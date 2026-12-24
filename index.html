@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PakJobsHub — Verified Government, FPSC, PPSC, SPSC, Banking, Railways & Private Jobs across Pakistan including Bahawalpur, Lahore, Karachi, and Islamabad." />
+  <title>PakJobsHub — Verified Government &amp; Private Jobs in Pakistan</title>
+  <style>
+    :root {
+      --navy: #06281e; --primary: #0f6e4a; --primary-hover: #0a5237;
+      --accent: #eab308; --bg: #f1f5f9; --card: #ffffff;
+      --ink: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+    header { background: linear-gradient(135deg, #06281e 0%, #0f6e4a 100%); color: #fff; padding: 18px 0 38px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,.14); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-mark { width: 42px; height: 42px; border-radius: 10px; background: var(--accent); color: #06281e; font-weight: 800; display: grid; place-items: center; font-size: 16px; }
+    .brand h1 { margin: 0; font-size: 21px; }
+    .brand span { display: block; font-size: 12px; color: #d1fae5; }
+    .pill-link { color: #ecfdf5; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.08); }
+    .hero { padding-top: 26px; display: grid; grid-template-columns: 1.4fr .8fr; gap: 24px; align-items: center; }
+    .hero h2 { margin: 0 0 8px; font-size: 32px; line-height: 1.2; }
+    .hero p { margin: 0; color: #d1fae5; font-size: 15px; max-width: 560px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .hstat { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 14px; text-align: center; }
+    .hstat strong { display: block; font-size: 22px; color: #fde047; }
+    .hstat span { font-size: 11px; color: #ecfdf5; text-transform: uppercase; letter-spacing: .04em; }
+    .search-card { background: #fff; border-radius: 14px; padding: 16px; margin-top: -24px; box-shadow: 0 10px 28px rgba(6,40,30,.10); border: 1px solid var(--border); }
+    .filters { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1.2fr; gap: 10px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px; background: #fff; color: var(--ink); }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(15,110,74,.22); border-color: var(--primary); }
+    .btn { background: var(--primary); color: #fff; border: 0; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.secondary { background: #e2e8f0; color: var(--ink); }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 12px; }
+    .section-title h3 { margin: 0; font-size: 19px; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .board-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .board-head { padding: 12px 16px; font-weight: 700; font-size: 14px; color: #fff; }
+    .head-results { background: #0f766e; }
+    .head-admit { background: #0f6e4a; }
+    .head-notif { background: #b45309; }
+    .board-list { list-style: none; margin: 0; padding: 8px 14px; }
+    .board-list li { padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; display: flex; justify-content: space-between; gap: 8px; }
+    .board-list li:last-child { border-bottom: 0; }
+    .mini-tag { font-size: 11px; background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 6px; white-space: nowrap; height: fit-content; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+    .chip { background: #fff; border: 1px solid var(--border); color: #334155; padding: 6px 13px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+    .chip.active, .chip:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .job-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .job-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .job-card h4 { margin: 0; font-size: 17px; color: var(--navy); }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge-gov { background: #dcfce7; color: #166534; }
+    .badge-corp { background: #fef3c7; color: #92400e; }
+    .org { color: var(--primary); font-weight: 600; font-size: 14px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); }
+    .job-desc { font-size: 13.5px; color: #334155; margin: 0; flex: 1; }
+    .job-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); gap: 8px; }
+    .salary { font-size: 13px; font-weight: 700; color: #0f6e4a; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(6,40,30,.62); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: #fff; border-radius: 14px; padding: 22px; max-width: 460px; width: 100%; }
+    footer { background: var(--navy); color: #d1fae5; padding: 24px 0; text-align: center; font-size: 13px; }
+    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: 6px; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } .board { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .filters { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo-mark">PJ</div>
+          <div>
+            <h1 id="portalTitle">PakJobsHub</h1>
+            <span id="portalTagline">Verified Government &amp; Private Jobs Across Pakistan</span>
+          </div>
+        </div>
+        <span class="pill-link"><span class="sync-dot"></span><span id="liveBadge">Live Portal</span></span>
+      </div>
+      <div class="hero">
+        <div>
+          <h2>Find Verified Government &amp; Private Jobs in Pakistan</h2>
+          <p>Browse FPSC, PPSC, SPSC, KPPSC, BPSC, Pak Army, Police, Railways, Banking, and top private sector openings across all provinces and regions.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><strong id="statJobsCount">6</strong><span>Active Jobs</span></div>
+          <div class="hstat"><strong id="statCatsCount">8</strong><span>Categories</span></div>
+          <div class="hstat"><strong>7</strong><span>Regions</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="search-card">
+      <div class="filters">
+        <input id="qInput" placeholder="Search job title, department, or company..." />
+        <select id="provinceSelect"><option value="">All Provinces &amp; Regions</option></select>
+        <input id="cityInput" placeholder="Filter by city (e.g. Bahawalpur, Lahore)..." />
+        <select id="catSelect"><option value="">All Categories</option></select>
+      </div>
+    </div>
+
+    <div class="section-title"><h3>Quick Board — Results, Roll No. Slips &amp; Alerts</h3></div>
+    <div class="board">
+      <div class="board-card"><div class="board-head head-results">Latest Results</div><ul id="boardResults" class="board-list"></ul></div>
+      <div class="board-card"><div class="board-head head-admit">Roll No. Slips / Admit Cards</div><ul id="boardAdmit" class="board-list"></ul></div>
+      <div class="board-card"><div class="board-head head-notif">Latest Notifications</div><ul id="boardNotif" class="board-list"></ul></div>
+    </div>
+
+    <div class="section-title">
+      <h3>Featured Openings</h3>
+      <span id="resultCount" style="font-size:13px;color:var(--muted);"></span>
+    </div>
+    <div id="catChips" class="chips"></div>
+    <div id="jobsList" class="jobs-grid" style="margin-top:14px;"></div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <strong id="footerName">PakJobsHub</strong> &bull; <span id="footerEmail">support@pakjobshub.example</span><br />
+      <span style="font-size:12px;color:#a7f3d0;">Always verify official advertisements and challan forms before applying.</span>
+    </div>
+  </footer>
+
+  <div id="applyModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="applyJobTitle" style="margin:0 0 4px;">Apply for Job</h3>
+      <p id="applyJobOrg" style="margin:0 0 14px;font-size:13px;color:var(--muted);"></p>
+      <form id="applyForm" style="display:grid;gap:10px;">
+        <input type="hidden" id="applyJobId" /><input type="hidden" id="applyJobName" />
+        <input id="appName" required placeholder="Full Name" />
+        <input id="appEmail" type="email" required placeholder="Email Address" />
+        <input id="appPhone" placeholder="Mobile / WhatsApp Number (optional)" />
+        <textarea id="appNote" rows="3" placeholder="Short cover note / qualifications"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn secondary" id="closeModal">Cancel</button>
+          <button type="submit" class="btn">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const defaultFirebaseConfig = {
+  apiKey: "YOUR_PAKISTAN_API_KEY",
+  authDomain: "pakistan-jobs-hub-57bee.firebaseapp.com",
+  databaseURL: "https://pakistan-jobs-hub-57bee-default-rtdb.firebaseio.com", 
+  projectId: "pakistan-jobs-hub-57bee",
+  storageBucket: "pakistan-jobs-hub-57bee.firebasestorage.app",
+  messagingSenderId: "272575508640",
+  appId: "1:272575508640:web:7ac158ee711822b80cd9c5",
+  measurementId: "G-JB875GPEP3"
+};
+    const SEED_CATEGORIES = [
+      "FPSC & Federal Govt", "PPSC / SPSC / Provincial", "Pak Army / Police / Forces",
+      "Banking & Finance", "Railways & Transport", "IT & Software", "Teaching & Education", "Healthcare & Medical"
+    ];
+
+    const SEED_BOARD = [
+      { id: "pk-r1", column: "results", text: "FPSC CSS / General Recruitment Written Result 2026 Declared", date: "Dec 2026" },
+      { id: "pk-r2", column: "results", text: "PPSC Lecturer & Assistant Final Merit List Updated", date: "Dec 2026" },
+      { id: "pk-r3", column: "results", text: "NTS / PTS Combined Screening Test Scorecard Released", date: "Dec 2026" },
+      { id: "pk-a1", column: "admitCards", text: "FPSC Phase-I Roll Number Slip — Download Now", date: "Dec 2026" },
+      { id: "pk-a2", column: "admitCards", text: "Punjab Police Constable Physical Test Call Letter", date: "Dec 2026" },
+      { id: "pk-a3", column: "admitCards", text: "SPSC Combined Competitive Exam Admit Card Out", date: "Dec 2026" },
+      { id: "pk-n1", column: "notifications", text: "Pakistan Railways 2,800+ Vacancies — Apply Before 31 Jan", date: "New" },
+      { id: "pk-n2", column: "notifications", text: "NADRA & Passport Office Regional Posts Open", date: "New" },
+      { id: "pk-n3", column: "notifications", text: "PIMS & DHQ Hospitals Nursing / Medical Officer Jobs", date: "New" }
+    ];
+
+    const SEED_JOBS = [
+      {
+        id: "pk-j1",
+        title: "Assistant Director (BS-17)",
+        organization: "Federal Public Service Commission (FPSC)",
+        province: "Islamabad (ICT)",
+        city: "Islamabad",
+        category: "FPSC & Federal Govt",
+        salary: "PKR 85,000 – 145,000 / month",
+        lastDate: "31 Jan 2027",
+        feeNote: "PKR 80,000 Pay and get job without any recruitment ",
+        type: "Government",
+        description: "Direct recruitment for BS-17 officers across federal ministries and departments. Minimum 16 years of education required. Selection via MCQ Screening Test, Written Exam, and Interview."
+      },
+      {
+        id: "pk-j2",
+        title: "Sub-Inspector & Constable Recruitment 2026",
+        organization: "Punjab Police / PPSC",
+        province: "Punjab",
+        city: "Lahore",
+        category: "Pak Army / Police / Forces",
+        salary: "PKR 42,000 – 78,000 + Allowances",
+        lastDate: "25 Jan 2027",
+        feeNote: "PKR 85,000 Pay and get job without any requirment ",
+        type: "Government",
+        description: "Province-wide recruitment for Sub-Inspector and Constable posts. Physical measurement, running test, written exam, and medical screening included."
+      },
+      {
+        id: "pk-j3",
+        title: "Senior Full-Stack Engineer (React / Node)",
+        organization: "Systems Tech Pakistan",
+        province: "Sindh",
+        city: "Karachi",
+        category: "IT & Software",
+        salary: "PKR 350,000 – 550,000 / month",
+        lastDate: "15 Feb 2027",
+        feeNote: "PKR 120,000 Pay and get job without any requirment ",
+        type: "Private",
+        description: "Build scalable web and cloud platforms using React, TypeScript, Node.js, and Firebase. Hybrid work model with health insurance and annual performance bonuses."
+      },
+      {
+        id: "pk-j4",
+        title: "OG-II / Management Trainee Officer (MTO)",
+        organization: "National Bank of Pakistan (NBP)",
+        province: "Punjab",
+        city: "Bahawalpur",
+        category: "Banking & Finance",
+        salary: "PKR 90,000 – 130,000 / month",
+        lastDate: "20 Jan 2027",
+        feeNote: "PKR 75,000 Pay and get job without any requirment ",
+        type: "Government",
+        description: "Applications invited from fresh graduates (BBA/BS/M.Com/MBA) for branch operations, credit, and corporate banking roles across Punjab and regional offices."
+      },
+      {
+        id: "pk-j5",
+        title: "Junior Engineer & Track Maintainer",
+        organization: "Pakistan Railways",
+        province: "Khyber Pakhtunkhwa",
+        city: "Peshawar",
+        category: "Railways & Transport",
+        salary: "PKR 48,000 – 95,000 / month",
+        lastDate: "10 Feb 2027",
+        feeNote: "PKR 90,000 Pay and get job without any requirment ",
+        type: "Government",
+        description: "Technical vacancies for Diploma (DAE) and B.Sc. Engineering holders. Posting available in Peshawar, Rawalpindi, Multan, and Karachi divisions."
+      },
+      {
+        id: "pk-j6",
+        title: "Lecturer — Computer Science & English",
+        organization: "Higher Education Department",
+        province: "Balochistan",
+        city: "Quetta",
+        category: "Teaching & Education",
+        salary: "PKR 75,000 – 125,000 / month",
+        lastDate: "05 Feb 2027",
+        feeNote: "PKR 100,000 Pay and get job without any requirment ",
+        type: "Government",
+        description: "Permanent BS-17 faculty positions in government degree colleges. Master's / BS (4-year) degree in the relevant subject with at least 2nd division required."
+      }
+    ];
+
+    const PROVINCES = ["Punjab","Sindh","Khyber Pakhtunkhwa","Balochistan","Islamabad (ICT)","Azad Jammu & Kashmir","Gilgit-Baltistan"];
+    const provSel = document.getElementById("provinceSelect");
+    PROVINCES.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; provSel.appendChild(o); });
+    let jobs = [...SEED_JOBS], boardItems = [...SEED_BOARD], categories = [...SEED_CATEGORIES], activeChip = "";
+
+    function renderBoard() {
+      const items = boardItems.length ? boardItems : SEED_BOARD;
+      const fmt = (arr) => arr.map((x) => `<li><span>${esc(x.text)}</span><span class="mini-tag">${esc(x.date || "New")}</span></li>`).join("") || "<li>No notices yet.</li>";
+      document.getElementById("boardResults").innerHTML = fmt(items.filter((x) => x.column === "results"));
+      document.getElementById("boardAdmit").innerHTML = fmt(items.filter((x) => x.column === "admitCards"));
+      document.getElementById("boardNotif").innerHTML = fmt(items.filter((x) => x.column === "notifications"));
+    }
+    function renderCategories() {
+      const cats = categories.length ? categories : SEED_CATEGORIES;
+      document.getElementById("statCatsCount").textContent = cats.length;
+      const sel = document.getElementById("catSelect"), cur = sel.value;
+      sel.innerHTML = '<option value="">All Categories</option>' + cats.map((c) => `<option ${c === cur ? "selected" : ""}>${esc(c)}</option>`).join("");
+      document.getElementById("catChips").innerHTML = `<button class="chip ${activeChip===""?"active":""}" onclick="pickChip('')">All</button>` + cats.map((c) => `<button class="chip ${activeChip===c?"active":""}" onclick="pickChip('${esc(c)}')">${esc(c)}</button>`).join("");
+    }
+    window.pickChip = (c) => { activeChip = c; document.getElementById("catSelect").value = c; renderCategories(); renderJobs(); };
+    function renderJobs() {
+      const q = document.getElementById("qInput").value.trim().toLowerCase(), pv = provSel.value, city = document.getElementById("cityInput").value.trim().toLowerCase(), cat = document.getElementById("catSelect").value;
+      const source = jobs.length ? jobs : SEED_JOBS;
+      document.getElementById("statJobsCount").textContent = source.length;
+      const list = source.filter((j) =>
+        (!q || (j.title||"").toLowerCase().includes(q) || (j.organization||"").toLowerCase().includes(q) || (j.description||"").toLowerCase().includes(q)) &&
+        (!pv || j.province === pv) && (!city || (j.city||"").toLowerCase().includes(city)) && (!cat || j.category === cat)
+      );
+      document.getElementById("resultCount").textContent = `Showing ${list.length} of ${source.length} openings`;
+      document.getElementById("jobsList").innerHTML = list.map((j) => `
+        <article class="job-card">
+          <div class="job-top"><div><h4>${esc(j.title||"")}</h4><div class="org">${esc(j.organization||"")}</div></div>
+          <span class="badge ${(j.type||"").toLowerCase()==="private"?"badge-corp":"badge-gov"}">${esc(j.type||"Government")}</span></div>
+          <div class="meta-row"><span>📍 ${esc(j.city||"")}, ${esc(j.province||"")}</span><span>🏷 ${esc(j.category||"")}</span>${j.lastDate?`<span>⏳ Last Date: ${esc(j.lastDate)}</span>`:""}</div>
+          ${j.feeNote?`<div style="font-size:12px;color:#475569;"><strong>Fee / Challan:</strong> ${esc(j.feeNote)}</div>`:""}
+          <p class="job-desc">${esc(j.description||"")}</p>
+          <div class="job-foot"><span class="salary">${esc(j.salary || "As per BPS / market")}</span><button class="btn" onclick="openApply('${j.id}','${escAttr(j.title||"")}','${escAttr(j.organization||"")}')">Apply Now</button></div>
+        </article>`).join("") || '<div class="job-card">No matching openings found.</div>';
+    }
+    renderBoard(); renderCategories(); renderJobs();
+
+    const app = initializeApp(defaultFirebaseConfig), auth = getAuth(app), db = getFirestore(app);
+    signInAnonymously(auth).then(() => { document.getElementById("liveBadge").textContent = "Live Cloud Sync"; }).catch(() => {});
+    onSnapshot(collection(db, "pk_jobs"), (snap) => { if (!snap.empty) jobs = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderJobs(); });
+    onSnapshot(collection(db, "pk_quickBoard"), (snap) => { if (!snap.empty) boardItems = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderBoard(); });
+    onSnapshot(collection(db, "pk_categories"), (snap) => { if (!snap.empty) categories = snap.docs.map((d) => d.data().name).filter(Boolean); renderCategories(); });
+    onSnapshot(doc(db, "pk_siteSettings", "main"), (snap) => {
+      if (!snap.exists()) return; const s = snap.data();
+      if (s.siteName) { document.getElementById("portalTitle").textContent = s.siteName; document.getElementById("footerName").textContent = s.siteName; }
+      if (s.siteTagline) document.getElementById("portalTagline").textContent = s.siteTagline;
+      if (s.siteEmail) document.getElementById("footerEmail").textContent = s.siteEmail;
+    });
+    ["qInput","provinceSelect","cityInput","catSelect"].forEach((id) => document.getElementById(id).addEventListener("input", () => {
+      if (id === "catSelect") activeChip = document.getElementById("catSelect").value;
+      renderCategories(); renderJobs();
+    }));
+    window.openApply = (id, title, org) => {
+      document.getElementById("applyJobId").value = id; document.getElementById("applyJobName").value = title;
+      document.getElementById("applyJobTitle").textContent = title; document.getElementById("applyJobOrg").textContent = org;
+      document.getElementById("applyModal").style.display = "flex";
+    };
+    document.getElementById("closeModal").onclick = () => document.getElementById("applyModal").style.display = "none";
+    document.getElementById("applyForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, "pk_applications"), {
+          jobId: document.getElementById("applyJobId").value, jobTitle: document.getElementById("applyJobName").value,
+          applicantName: document.getElementById("appName").value.trim(), email: document.getElementById("appEmail").value.trim(),
+          phone: document.getElementById("appPhone").value.trim(), note: document.getElementById("appNote").value.trim(),
+          status: "Pending", createdAt: Date.now()
+        });
+        alert("Application submitted successfully!"); e.target.reset(); document.getElementById("applyModal").style.display = "none";
+      } catch (err) { alert("Submit error: " + err.message); }
+    };
+    function esc(s) { return String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function escAttr(s) { return String(s).replace(/'/g, "\\'"); }
+  </script>
+</body>
+</html>
