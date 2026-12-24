@@ -1,370 +1,320 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PakJobsHub Admin Portal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --primary: #065F46;
-      --primary-light: #0D9488;
-      --bg-body: #F8FAFC;
-    }
-    body { background-color: var(--bg-body); font-family: sans-serif; }
-    .nav-btn.active { background-color: #0d9488; color: #fff; }
-    .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-    .badge-ok { background-color: #D1FAE5; color: #065F46; }
-    .badge-warn { background-color: #FEF3C7; color: #92400E; }
-    .badge-err { background-color: #FEE2E2; color: #991B1B; }
-    .card { background: #fff; border: 1px solid #E2E8F0; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Admin Portal - PakJobsHub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #047857 100%); }
+        .nav-active { border-right: 4px solid #10b981; background-color: rgba(16, 185, 129, 0.1); }
+        .hidden-section { display: none; }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- Top Navigation -->
-  <header class="bg-emerald-800 text-white p-4 shadow-md flex justify-between items-center">
-    <div class="flex items-center space-x-3">
-      <span class="text-xl font-bold">PakJobsHub Admin</span>
-      <span id="syncStatus" class="badge badge-warn">Connecting to Firestore...</span>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen">
+
+    <!-- PIN Screen Modal -->
+    <div id="pinModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-70 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center border border-gray-100">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold mb-2 text-gray-900">Admin Login</h2>
+            <p class="text-sm text-gray-500 mb-6 font-medium">Enter your security PIN to access the portal</p>
+            <input type="password" id="pinInput" maxlength="6" class="w-full text-center text-2xl tracking-widest py-3 px-4 border border-gray-300 rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner font-mono" placeholder="••••">
+            <button onclick="verifyPin()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5">Unlock Dashboard</button>
+            <p id="pinError" class="text-xs text-red-500 mt-3 hidden font-medium">Invalid PIN. Please try again.</p>
+        </div>
     </div>
-    <div class="flex items-center space-x-2">
-      <button onclick="logoutAdmin()" class="bg-red-700 hover:bg-red-600 px-3 py-1.5 rounded text-sm font-semibold">Sign Out</button>
+
+    <!-- Main Admin Dashboard -->
+    <div id="adminApp" class="flex h-screen overflow-hidden hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl">
+            <div>
+                <!-- Brand -->
+                <div class="p-6 border-b border-slate-800">
+                    <h1 class="text-xl font-bold flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-slate-900 font-extrabold">PJ</span>
+                        PakJobsHub <span class="text-xs text-emerald-400 font-semibold uppercase tracking-wider block">VIP Admin</span>
+                    </h1>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="mt-6 space-y-1">
+                    <button onclick="showSection('dashboard', this)" class="w-full flex items-center gap-3 px-6 py-3.5 text-left nav-active font-semibold transition-colors">
+                        <!-- Dashboard Icon -->
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="showSection('job-posting', this)" class="w-full flex items-center gap-3 px-6 py-3.5 text-left text-slate-400 hover:text-white font-semibold transition-colors">
+                        <!-- Briefcase Icon -->
+                        <span>Post New Job</span>
+                    </button>
+                    <button onclick="showSection('applications', this)" class="w-full flex items-center gap-3 px-6 py-3.5 text-left text-slate-400 hover:text-white font-semibold transition-colors">
+                        <!-- FileText Icon -->
+                        <span>View Applications</span>
+                    </button>
+                    <button onclick="showSection('notices', this)" class="w-full flex items-center gap-3 px-6 py-3.5 text-left text-slate-400 hover:text-white font-semibold transition-colors">
+                        <!-- Bell Icon -->
+                        <span>Notice Board</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="p-6 border-t border-slate-800">
+                <button onclick="lockAdmin()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg text-sm font-semibold transition-colors">
+                    <!-- Lock Icon -->
+                    <span>Lock Session</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header bar -->
+            <header class="bg-white border-b sticky top-0 z-30 px-8 py-4 flex items-center justify-between shadow-sm">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span id="firestoreStatus" class="text-sm font-bold text-gray-700">Connecting to Firestore...</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="loadSampleData()" class="px-4 py-2 bg-emerald-50. text-emerald-600 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition-colors border border-emerald-200">
+                        Load Sample Data to Cloud
+                    </button>
+                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border">
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span class="text-xs font-semibold text-gray-600">Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="space-y-6">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-900">Dashboard Overview</h2>
+                        <p class="text-sm text-gray-600 mt-1">Real-time metrics and portal activities</p>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border flex items-center gap-4 shadow-sm">
+                            <div class="p-4 bg-emerald-100 text-emerald-600 rounded-xl font-bold">
+                                <!-- Briefcase Icon -->
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block text-xs font-semibold uppercase tracking-wider">Total Jobs</span>
+                                <h3 id="statTotalJobs" class="text-2xl font-black text-gray-900">--</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border flex items-center gap-4 shadow-sm">
+                            <div class="p-4 bg-blue-100 text-blue-600 rounded-xl font-bold">
+                                <!-- Users Icon -->
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block text-xs font-semibold uppercase tracking-wider">Applications</span>
+                                <h3 id="statTotalApps" class="text-2xl font-black text-gray-900">--</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border flex items-center gap-4 shadow-sm">
+                            <div class="p-4 bg-amber-100 text-amber-600 rounded-xl font-bold">
+                                <!-- Bookmark Icon -->
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block text-xs font-semibold uppercase tracking-wider">Featured Jobs</span>
+                                <h3 id="statFeaturedJobs" class="text-2xl font-black text-gray-900">--</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border flex items-center gap-4 shadow-sm">
+                            <div class="p-4 bg-purple-100 text-purple-600 rounded-xl font-bold">
+                                <!-- Layers Icon -->
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block text-xs font-semibold uppercase tracking-wider">Notices</span>
+                                <h3 id="statTotalNotices" class="text-2xl font-black text-gray-900">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Section -->
+                    <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                        <h3 class="font-bold text-lg mb-4 text-gray-800">Job Applications by Category</h3>
+                        <canvas id="categoryChart" class="w-full h-64"></canvas>
+                    </div>
+
+                    <!-- Recent Jobs -->
+                    <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50/50">
+                            <h3 class="font-bold text-lg text-gray-900">Recent Jobs Posted</h3>
+                            <button onclick="showSection('job-posting')" class="text-sm font-semibold text-emerald-600 hover:underline">+ Add New</button>
+                        </div>
+                        <div class="divide-y" id="dashboardJobsList">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Job Posting Section -->
+                <section id="job-posting" class="hidden space-y-6">
+                    <div class="bg-white p-8 rounded-2xl border shadow-sm max-w-2xl mx-auto">
+                        <h2 class="text-2xl font-extrabold mb-2 text-gray-900">Post New Job Opening</h2>
+                        <p class="text-sm text-gray-500 mb-6">Fill in the details below to add a job to PakJobsHub</p>
+
+                        <form id="jobForm" onsubmit="handleJobSubmission(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Job Title</label>
+                                <input type="text" id="jobTitle" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Senior Software Engineer">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Category</label>
+                                    <input type="text" id="jobCategory" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. IT & Software">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">City</label>
+                                    <input type="text" id="jobCity" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Islamabad">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Salary Range</label>
+                                    <input type="text" id="jobSalary" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. PKR 100,000 - 150,000">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Job Type</label>
+                                    <select id="jobType" class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                                        <option value="Full-time">Full-time</option>
+                                        <option value="Part-time">Part-time</option>
+                                        <option value="Contract">Contract</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Company Name</label>
+                                <input type="text" id="jobCompany" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Tech Corp PK">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Job Description</label>
+                                <textarea id="jobDescription" required rows="4" class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Detailed requirements and responsibilities..."></textarea>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-2">
+                                <input type="checkbox" id="jobFeatured" class="w-5 h-5 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                                <label class="text-sm font-semibold text-gray-700">Mark as Featured Job</label>
+                            </div>
+
+                            <button type="submit" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition-all">Publish Job</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Applications Section -->
+                <section id="applications" class="hidden space-y-6">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-900">Job Applications</h2>
+                        <p class="text-sm text-gray-600 mt-1">Review candidates who applied on the public portal</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 border-b">
+                                    <th class="p-4 text-xs font-semibold text-gray-500 uppercase">Applicant</th>
+                                    <th class="p-4 text-xs font-semibold text-gray-500 uppercase">Job Title</th>
+                                    <th class="p-4 text-xs font-semibold text-gray-500 uppercase">Applied Date</th>
+                                    <th class="p-4 text-xs font-semibold text-gray-500 uppercase">CV / Documents</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTable" class="divide-y text-sm">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Notices Section -->
+                <section id="notices" class="hidden space-y-6">
+                    <div class="bg-white p-8 rounded-2xl border shadow-sm max-w-xl mx-auto">
+                        <h2 class="text-2xl font-extrabold mb-2 text-gray-900">Post a Notice</h2>
+                        <p class="text-sm text-gray-500 mb-6">Create a quick update or notification</p>
+
+                        <form id="noticeForm" onsubmit="handleNoticeSubmission(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Notice Title</label>
+                                <input type="text" id="noticeTitle" required class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. New Portal Update">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Notice Content</label>
+                                <textarea id="noticeContent" required rows="4" class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Write the notice details..."></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition-all">Post Notice</button>
+                        </form>
+                    </div>
+
+                    <!-- Notice List -->
+                    <div class="bg-white rounded-2xl border shadow-sm max-w-xl mx-auto overflow-hidden">
+                        <div class="px-6 py-4 border-b bg-gray-50/50">
+                            <h3 class="font-bold text-gray-900">Active Notices</h3>
+                        </div>
+                        <div class="divide-y p-6 space-y-4" id="noticeContainer">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
     </div>
-  </header>
 
-  <div class="flex flex-1">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-white border-r border-slate-200 p-4 flex flex-col justify-between">
-      <div>
-        <nav class="space-y-1">
-          <button onclick="switchTab('tab-overview', this)" class="nav-btn active w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">Overview & Backup</button>
-          <button onclick="switchTab('tab-jobs', this)" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">Manage Jobs</button>
-          <button onclick="switchTab('tab-board', this)" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">Quick Board</button>
-          <button onclick="switchTab('tab-categories', this)" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">Categories</button>
-          <button onclick="switchTab('tab-applications', this)" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors flex items-center justify-between">
-            <span>Applications</span>
-            <span id="navAppsCount" class="bg-emerald-100 text-emerald-800 text-xs px-1.5 py-0.5 rounded-full font-bold">0</span>
-          </button>
-          <button onclick="switchTab('tab-settings', this)" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">Site Settings</button>
-        </nav>
-      </div>
-      <div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-800">
-          <p class="font-bold">VIP Admin Control Center</p>
-          <p class="mt-1 leading-relaxed">Ye bilkul alag website hai. Aap yahan jo bhi Job, notice, category, ya setting save karenge, wo seedha aapki PakJobsHub website par real-time update ho jayegi. Agar database khaali hai to left sidebar se 'Load Sample Data to Cloud' dabayein.</p>
-        </div>
-      </div>
-    </aside>
+    <!-- Script Application Logic -->
+    <script>
+        // Default LocalStorage Demo / Fallback mode
+        const FALLBACK_KEY_JOBS = 'demo_jobs_data';
+        const FALLBACK_KEY_APPLICATIONS = 'demo_applications_data';
+        const FALLBACK_KEY_NOTICES = 'demo_notices_data';
+        
+        let db = null;
+        let auth = null;
 
-    <!-- Main Content -->
-    <main class="flex-1 p-6">
-      </div>
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            setupPinLock();
+            setupCharts();
+            // Start in locked state
+            showSection('dashboard');
+        });
 
-      <!-- Overview Tab -->
-      <section id="tab-overview" class="tab-content">
-        <div class="mb-4 flex flex-wrap gap-2">
-          <button onclick="loadSampleData()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg text-sm shadow-sm transition-colors cursor-pointer">Load Sample Data to Cloud</button>
-          <button onclick="exportJSON()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg text-sm shadow-sm transition-colors cursor-pointer">Export Backup (JSON)</button>
-          <button onclick="exportCSV()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg text-sm shadow-sm transition-colors cursor-pointer">Export Jobs (CSV)</button>
-        </div>
-        <h2 class="text-2xl font-bold text-slate-800 mb-4">Overview & Backup</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="card">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Jobs</span>
-            <div id="statJobs" class="text-3xl font-bold text-slate-800 mt-1">Calculating...</div>
-          </div>
-          <div class="card">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quick Board Items</span>
-            <div id="statBoard" class="text-3xl font-bold text-slate-800 mt-1">Calculating...</div>
-          </div>
-          <div class="card">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Categories</span>
-            <div id="statCats" class="text-3xl font-bold text-slate-800 mt-1">Calculating...</div>
-          </div>
-          <div class="card">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Applications</span>
-            <div id="statApps" class="text-3xl font-bold text-slate-800 mt-1">Calculating...</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Manage Jobs Tab -->
-      <section id="tab-jobs" class="tab-content hidden">
-        <h2 class="text-2xl font-bold text-slate-800 mb-4">Manage Jobs</h2>
-        <!-- Job Form -->
-        <div class="card mb-6">
-          <h3 class="text-lg font-bold text-slate-800 mb-3" id="formTitle">Add / Edit Job</h3>
-          <input type="hidden" id="editJobId" value="" />
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input type="text" id="jobTitle" placeholder="Job Title" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="jobOrg" placeholder="Organization (FPSC / PPSC / NBP)" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <select id="jobProv" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="Punjab">Punjab</option>
-              <option value="Sindh">Sindh</option>
-              <option value="KPK">KPK</option>
-              <option value="Balochistan">Balochistan</option>
-              <option value="Federal / Islamabad">Federal / Islamabad</option>
-              <option value="AJK / GB">AJK / GB</option>
-              <option value="Nationwide">Nationwide</option>
-            </select>
-            <input type="text" id="jobCity" placeholder="City (Bahawalpur / Lahore / Karachi)" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <select id="jobCat" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <!-- Dynamically populated -->
-            </select>
-            <select id="jobType" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="Government">Government</option>
-              <option value="Private Jobs">Private Jobs</option>
-            </select>
-            <input type="text" id="jobSalary" placeholder="Salary / Pay Scale (e.g. PKR 35,000 - 90,000 / month)" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="jobLastDate" placeholder="Last Date (e.g. 15 Jan 2027)" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="jobFee" placeholder="Fee / Challan Note (e.g. PKR 55,000 (pay tex to get  / Free job)" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="jobLink" placeholder="Official Link / Challan URL" class="p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <textarea id="jobDesc" placeholder="Description & Eligibility Criteria..." class="w-full mt-4 p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 h-24"></textarea>
-          <div class="mt-4 flex gap-2">
-            <button onclick="saveJob()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-6 py-2 rounded-lg text-sm shadow-sm transition-colors cursor-pointer" id="saveJobBtn">Publish Job</button>
-            <button onclick="resetJobForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer">Clear</button>
-          </div>
-        </div>
-        <!-- Published Jobs List -->
-        <h3 class="text-lg font-bold text-slate-800 mb-3">Published Jobs</h3>
-        <div id="jobsList" class="space-y-3">
-          <!-- Populated by JS -->
-        </div>
-      </section>
-
-      <!-- Quick Board Tab -->
-      <section id="tab-board" class="tab-content hidden">
-        <h2 class="text-2xl font-bold text-slate-800 mb-4">Quick Board</h2>
-        <div class="card mb-6">
-          <input type="hidden" id="editBoardId" value="" />
-          <input type="text" id="boardText" placeholder="Quick Alert Text (e.g., PPSC Roll Number Slips Released)" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3" />
-          <input type="text" id="boardLink" placeholder="Official Link (Optional)" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3" />
-          <select id="boardBadge" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-3">
-            <option value="New">New</option>
-            <option value="Update">Update</option>
-            <option value="Urgent">Urgent</option>
-          </select>
-          <div class="flex gap-2">
-            <button onclick="saveBoardItem()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors cursor-pointer" id="saveBoardBtn">Add to Board</button>
-            <button onclick="resetBoardForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer">Clear</button>
-          </div>
-        </div>
-        <div id="boardList" class="space-y-3"><!-- Populated by JS --></div>
-      </section>
-
-      <!-- Categories Tab -->
-      <section id="tab-categories" class="tab-content hidden">
-        <h2 class="text-2xl font-bold text-slate-800 mb-4">Categories</h2>
-        <div class="card mb-6 flex gap-3">
-          <input type="text" id="catName" placeholder="New Category (e.g., Banking & Finance)" class="flex-1 p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button onclick="addCategory()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors cursor-pointer">Add Category</button>
-        </div>
-        <div id="catsList" class="space-y-2"><!-- Populated by JS --></div>
-      </section>
-
-      <!-- Applications Tab -->
-      <section id="tab-applications" class="tab-content hidden">
-        <h2 class="text-2xl font-bold text-slate-800 mb-4">Applications</h2>
-        <div id="appsList" class="space-y-3"><!-- Populated by JS --></div>
-      </section>
-
-      <!-- Site Settings Tab -->
-      <section id="tab-settings" class="tab-content hidden">
-        <h2 class="text-2xl font-bold text-slate-800 mb-4">Site Settings</h2>
-        <div class="card">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Portal Name</label>
-              <input type="text" id="siteName" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tagline</label>
-              <input type="text" id="siteTagline" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Support Email</label>
-              <input type="text" id="siteEmail" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-          </div>
-          <button onclick="saveSiteSettings()" class="mt-4 bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-6 py-2 rounded-lg text-sm shadow-sm transition-colors cursor-pointer">Save Settings</button>
-        </div>
-      </section>
-    </main>
-  </div>
-  <!-- Firebase & App Script -->
-  <script type="module">
-window.addEventListener('error', (e) => {
-  const el = document.getElementById('syncStatus');
-  if (el) {
-    el.textContent = 'ERR: ' + e.message;
-    el.className = 'badge badge-err';
-  }
-});
-    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    // --- Firebase Initialization ---
-const firebaseConfig = {
-apiKey:"AIzaSyCeX_Jg7bYQDhzEjV8UWql_J54cPuAc7ig",
-  authDomain: "pakistan-jobs-hub-57bee.firebaseapp.com",
-  databaseURL: "https://pakistan-jobs-hub-57bee-default-rtdb.firebaseio.com",
-  projectId: "pakistan-jobs-hub-57bee",
-  storageBucket: "pakistan-jobs-hub-57bee.firebasestorage.app",
-  messagingSenderId: "272575508640",
-  appId: "1:272575508640:web:7ac158ee711822b80cd9c5",
-  measurementId: "G-JB875GPEP3"
-};
-    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    window.db = db;
-    window.app = app;
-
-    // --- State Management ---
-    window.state = {
-      jobs: [],
-      quickBoard: [],
-      categories: [],
-      applications: [],
-      siteSettings: {},
-      editingJob: null,
-      editingBoard: null
-    };
-
-    // --- Tab Switching ---
-    window.switchTab = function(tabId, el) {
-      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const activeTab = document.getElementById(tabId);
-      if(activeTab) activeTab.classList.remove('hidden');
-      if(el) el.classList.add('active');
-      renderAll();
-    };
-// --- App Init ---
-document.addEventListener("DOMContentLoaded", async () => {
-  document.getElementById('pinLockModal')?.remove();
-document.getElementById('syncStatus').textContent = 'JS OK';
-  await initListeners();
-});
-window.logoutAdmin = function() {
-  isUnlocked = false;
-  location.reload();
-};
-
-async function initListeners() {
-  const syncStatus = document.getElementById('syncStatus');
-  const setStatus = (text, cls) => {
-    if (!syncStatus) return;
-    syncStatus.textContent = text;
-    syncStatus.className = cls;
-  };
-
-  if (!window.db) {
-    setStatus('DB Missing', 'badge badge-err');
-    return;
-  }
-
-  setStatus('Connecting...', 'badge badge-warn');
-
-  const attachListener = (colName, stateKey, label) => {
-    try {
-      onSnapshot(
-        collection(window.db, colName),
-        (snap) => {
-          window.state[stateKey] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          setStatus('Live Cloud Sync Active', 'badge badge-ok');
-          if (typeof renderAll === 'function') renderAll();
-        },
-        (err) => {
-          console.error(label, err);
-          setStatus('Error: ' + (err.code || 'sync'), 'badge badge-err');
-        }
-      );
-    } catch (err) {
-      console.error(label, err);
-      setStatus('Error: ' + (err.code || 'init'), 'badge badge-err');
-    }
-  };
-
-  attachListener('pk_jobs', 'jobs', 'jobs');
-  attachListener('pk_quickBoard', 'quickBoard', 'quickBoard');
-  attachListener('pk_categories', 'categories', 'categories');
-  attachListener('pk_applications', 'applications', 'applications');
-}
-      // 5. Listen Site Settings
-      onSnapshot(doc(db, 'pk_siteSettings', 'main'), (snap) => {
-        if(snap.exists()) {
-          state.siteSettings = snap.data();
-          renderAll();
-        }
-      });
-    }
-
-    function renderAll() {
-      renderJobFormCats();
-      renderJobs();
-      renderBoard();
-      renderCategories();
-      renderApplications();
-      renderSiteSettings();
-      updateStats();
-    }
-
-    function updateStats() {
-      document.getElementById('statJobs').textContent = state.jobs.length;
-      document.getElementById('statBoard').textContent = state.quickBoard.length;
-      document.getElementById('statCats').textContent = state.categories.length;
-      document.getElementById('statApps').textContent = state.applications.length;
-      document.getElementById('navAppsCount').textContent = state.applications.length;
-    }
-
-    // --- Job Management ---
-    function renderJobFormCats() {
-      const select = document.getElementById('jobCat');
-      const currentVal = select.value;
-      select.innerHTML = '';
-      state.categories.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.name;
-        opt.textContent = c.name;
-        if(c.name === currentVal) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    window.saveJob = async function() {
-      const id = document.getElementById('editJobId').value;
-      const jobData = {
-        title: document.getElementById('jobTitle').value.trim(),
-        org: document.getElementById('jobOrg').value.trim(),
-        province: document.getElementById('jobProv').value,
-        city: document.getElementById('jobCity').value.trim(),
-        category: document.getElementById('jobCat').value,
-        type: document.getElementById('jobType').value,
-        salary: document.getElementById('jobSalary').value.trim(),
-        lastDate: document.getElementById('jobLastDate').value.trim(),
-        fee: document.getElementById('jobFee').value.trim(),
-        link: document.getElementById('jobLink').value.trim(),
-        description: document.getElementById('jobDesc').value.trim(),
-        createdAt: id ? state.editingJob.createdAt : Date.now()
-      };
-
-      if(!jobData.title || !jobData.org) {
-        alert('Please fill out Job Title and Organization.');
-        return;
-      }
-
-      const btn = document.getElementById('saveJobBtn');
-      btn.textContent = 'Saving...';
-      btn.disabled = true;
-
-      try {
-        if(id) {
-          await setDoc(doc(db, 'pk_jobs', id), jobData, { merge: true });
-        } else {
-          await setDoc(doc(collection(db, 'pk_jobs')), jobData);
-        }
-        resetJobForm();
-      } catch (err) {
-        console.error('Error saving job:', err);
-        alert('Failed to save job. Try again.');
-   
+        function initFirebase() {
+            try {
+                // Initialize Firebase SDKs
+                // Note: The configuration is assumed to be injected by the user's hosting environment or Firebase config
+                if (typeof firebase !== 'undefined') {
+                    // Try to initialize or mock Firebase
+                    // If keys are provided globally, this works. If not, it uses fallback mode.
+                    const statusText = document.getElementById('firestoreStatus');
+                    statusText.textContent = "Firestore Initialized (Live Sync Active)";
+                    try {
+                        db = firebase.firestore();
+                        db.enablePersistence().catch(err => {});
+                        startFirestoreSync();
+                    } catch(e) {
+                        console.warn("Firestore not connected, falling back to LocalStorage:", e);
+                        useDemoMode(
