@@ -1,354 +1,379 @@
-<!DOCTYPE
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIP Admin Panel - Pakistan Jobs Hub</title>
+  <title>Pakistan Jobs Hub - VIP Admin Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .gradient-bg {
-      background: linear-gradient(135deg, #1e3a8a 0%, #047857 100%);
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1e3a8a',
+            secondary: '#047857',
+            accent: '#d97706'
+          }
+        }
+      }
     }
-  </style>
+  </script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
 
-  <!-- PIN Protection Modal -->
-  <div id="pinModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
-      <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">🔒</div>
-      <h2 class="text-xl font-bold text-slate-900">Admin Authentication</h2>
-      <p class="text-sm text-slate-500 mt-1 mb-6">Enter PIN to access dashboard (Default: 1234)</p>
-      <input id="pinInput" type="password" maxlength="6" class="w-full text-center border-2 border-slate-300 rounded-xl px-4 py-3 text-2xl font-bold tracking-widest focus:outline-none focus:border-emerald-600 mb-4" placeholder="••••" />
-      <button onclick="checkPin()" class="w-full gradient-bg text-white font-semibold py-3 rounded-xl shadow hover:opacity-95 transition">Unlock Dashboard</button>
-      <p id="pinError" class="text-xs text-rose-600 font-medium mt-3 hidden">Invalid PIN. Try again.</p>
+  <!-- PIN Modal for VIP Access -->
+  <div id="pinModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-slate-200">
+      <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">🔒</div>
+      <h3 class="text-xl font-extrabold text-slate-800 mb-2">VIP Admin Access</h3>
+      <p class="text-xs text-slate-500 mb-6">Enter your security PIN to access the portal dashboard.</p>
+      
+      <input type="password" id="pinInput" placeholder="Enter PIN (Default: 1234)" class="w-full text-center tracking-widest text-lg font-bold border-2 border-slate-200 rounded-xl py-3 px-4 mb-4 focus:outline-none focus:border-emerald-500" />
+      <button onclick="verifyPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl transition shadow-md">Unlock Dashboard</button>
+      <p id="pinError" class="text-xs text-rose-600 font-semibold mt-3 hidden">Invalid PIN. Access Denied.</p>
     </div>
   </div>
 
-  <!-- Header -->
-  <header class="gradient-bg text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 font-extrabold flex items-center justify-center text-lg shadow">AD</span>
+  <!-- Main Grid Layout -->
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between hidden md:flex shrink-0 border-r border-slate-800">
+      <div class="p-6">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 font-extrabold flex items-center justify-center text-lg shadow-lg">PK</div>
+          <div>
+            <h1 class="text-white font-bold text-base leading-tight">Admin Portal</h1>
+            <p class="text-xs text-slate-400">VIP Control Center</p>
+          </div>
+        </div>
+
+        <nav class="space-y-1">
+          <button onclick="showSection('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 text-white font-semibold transition text-sm">
+            <span>📊</span> Overview
+          </button>
+          <button onclick="showSection('jobs')" id="nav-jobs" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition text-sm">
+            <span>💼</span> Manage Jobs
+          </button>
+          <button onclick="showSection('applications')" id="nav-applications" class="w-full flex items-center gap-3 px-4 py-4 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition text-sm">
+            <span>📝</span> Applications (<strong id="sidebarCount" class="text-amber-400">0</strong>)
+          </button>
+          <button onclick="showSection('settings')" id="nav-settings" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition text-sm">
+            <span>⚙️</span> Fee & Notice
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-6 border-t border-slate-800">
+        <a href="index.html" class="w-full block text-center bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold py-3 rounded-xl transition">Public Portal</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8 bg-slate-100/50">
+      
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between pb-6 border-b border-slate-200">
         <div>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight">VIP Admin Dashboard</h1>
-          <p class="text-[11px] text-emerald-100">Manage Jobs, Notice & Applications</p>
+          <h2 id="pageTitle" class="text-2xl font-extrabold text-slate-900">VIP Admin Dashboard</h2>
+          <p id="pageSubtitle" class="text-xs text-slate-500 mt-1">Manage vacancies, application statuses, and fee accounts</p>
         </div>
+        <button onclick="logout()" class="text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 font-bold px-4 py-2 rounded-xl transition border border-rose-200">Logout</button>
       </div>
-      <a href="index.html" class="bg-white text-slate-900 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-emerald-50 transition shadow">View Live Site</a>
-    </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+      <!-- Dashboard Section (Default Active) -->
+      <section id="sec-dashboard" class="space-y-8">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl font-bold">💼</div>
+            <div>
+              <span class="text-xs text-slate-400 font-semibold block">TOTAL JOBS</span>
+              <strong id="stat-totalJobs" class="text-2xl font-extrabold text-slate-800">0</strong>
+            </div>
+          </div>
 
-    <!-- Overview Stats -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <span class="text-xs font-semibold text-slate-500 uppercase block">Total Openings</span>
-        <strong id="statTotalJobs" class="text-3xl font-bold text-slate-800">0</strong>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <span class="text-xs font-semibold text-slate-500 uppercase block">Applications Received</span>
-        <strong id="statTotalApps" class="text-3xl font-bold text-emerald-600">0</strong>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <span class="text-xs font-semibold text-slate-500 uppercase block">Active Notice Status</span>
-        <strong id="statNoticeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Active</strong>
-      </div>
-    </div>
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl font-bold">📝</div>
+            <div>
+              <span class="text-xs text-slate-400 font-semibold block">APPLICATIONS</span>
+              <strong id="stat-totalApps" class="text-2xl font-extrabold text-slate-800">0</strong>
+            </div>
+          </div>
 
-    <!-- Notice Bar Control -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <h2 class="text-lg font-bold mb-3">Update Top Notice Ticker</h2>
-      <div class="flex flex-col sm:flex-row gap-3">
-        <input id="noticeInput" type="text" placeholder="Enter announcement text shown at the top of index.html..." class="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button onclick="saveNotice()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">Save Notice</button>
-      </div>
-      <p id="noticeMsg" class="text-xs text-emerald-600 font-medium mt-2 hidden">Notice updated successfully!</p>
-    </section>
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-xl font-bold">👀</div>
+            <div>
+              <span class="text-xs text-slate-400 font-semibold block">SHORTLISTED</span>
+              <strong id="stat-shortlisted" class="text-2xl font-extrabold text-slate-800">0</strong>
+            </div>
+          </div>
 
-    <!-- Post New Job Form -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <h2 class="text-lg font-bold mb-4">Post New Recruiting Opportunity</h2>
-      <form id="jobForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <input id="jTitle" type="text" required placeholder="Job Title (e.g. Assistant Director BPS-17)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="jOrg" type="text" required placeholder="Organization / Department" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <select id="jCategory" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="Government">Government</option>
-          <option value="Private">Private</option>
-          <option value="Online">Online</option>
-        </select>
-        <input id="jCity" type="text" required placeholder="City (Islamabad / Remote)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="jSalary" type="text" placeholder="Salary (PKR 85,000 - 130,000)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="jDeadline" type="date" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="jEducation" type="text" placeholder="Qualification (Masters / BS)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="jPosts" type="text" placeholder="No. of Posts (e.g. 15)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <div class="sm:col-span-1"></div>
-        <textarea id="jDesc" required rows="3" placeholder="Full job description, duties, and official requirements..." class="sm:col-span-2 lg:col-span-3 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-        <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-          <button type="submit" class="bg-slate-900 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition">Publish Vacancy</button>
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-xl font-bold">🚀</div>
+            <div>
+              <span class="text-xs text-slate-400 font-semibold block">SHORT URLS</span>
+              <strong class="text-lg font-extrabold text-slate-800">Active</strong>
+            </div>
+          </div>
         </div>
-      </form>
-    </section>
 
-    <!-- Applications Management Section -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="text-lg font-bold">Candidate Applications</h2>
-          <p class="text-xs text-slate-500">Applications submitted through the official portal</p>
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-800 mb-4">Vacancies by Category</h3>
+            <canvas id="categoryChart" class="max-h-64 mx-auto"></canvas>
+          </div>
+          
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-800 mb-4">Application Analytics</h3>
+            <canvas id="applicationChart" class="max-h-64 mx-auto"></canvas>
+          </div>
         </div>
-        <button onclick="clearApplications()" class="text-xs text-rose-600 hover:text-rose-800 font-semibold border border-rose-200 px-3 py-1.5 rounded-lg">Clear All Applications</button>
-      </div>
+      </section>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
-              <th class="py-3 px-3">Candidate</th>
-              <th class="py-3 px-3">Job Title</th>
-              <th class="py-3 px-3">Contact Details</th>
-              <th class="py-3 px-3">Qualification</th>
-              <th class="py-3 px-3">Experience Note</th>
-              <th class="py-3 px-3 text-right">Time</th>
-            </tr>
-          </thead>
-          <tbody id="appsTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- Manage Jobs Section -->
+      <section id="sec-jobs" class="hidden space-y-6">
+        <!-- Add/Edit Job Form -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-800 mb-4" id="formTitle">Add New Job Vacancy</h3>
+          <form id="jobForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" onsubmit="saveJob(event)">
+            <input type="hidden" id="editJobId" />
+            
+            <input type="text" id="jobTitle" required placeholder="Job Title (e.g. BPS-17 Admin)" class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="jobOrg" required placeholder="Organization (e.g. FPSC)" class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            
+            <select id="jobCategory" class="border rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Government">Government</option>
+              <option value="Private">Private</option>
+              <option value="Online">Online</option>
+              <option value="Banking">Banking</option>
+              <option value="Forces">Forces</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Education">Education</option>
+              <option value="NGO/Contracts">NGO & Contracts</option>
+            </select>
 
-    <!-- Jobs Management Section -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold">Manage Posted Vacancies</h2>
-        <span id="totalJobsBadge" class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">0 Jobs</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
-              <th class="py-3 px-2">Title</th>
-              <th class="py-3 px-2">Organization</th>
-              <th class="py-3 px-2">Category</th>
-              <th class="py-3 px-2">City</th>
-              <th class="py-3 px-2">Deadline</th>
-              <th class="py-3 px-2 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="jobsTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
+            <input type="text" id="jobCity" required placeholder="City or Remote" class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="jobSalary" required placeholder="Salary Range (e.g. 95,000)" class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="jobEducation" required placeholder="Required Education" class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            
+            <input type="date" id="jobDeadline" required class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" id="jobFee" placeholder="Application Fee (e.g. PKR 300 / Free)" class="border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
-  </main>
+            <textarea id="jobDesc" required placeholder="Full Job Description..." class="sm:col-span-2 lg:col-span-3 border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" rows="3"></textarea>
 
-  <!-- Edit Job Modal -->
-  <div id="editModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-        <h3 class="text-xl font-bold text-slate-900">Edit Vacancy Details</h3>
-        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-      </div>
-      <form id="editForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input type="hidden" id="editId" />
-        <input id="editTitle" type="text" required placeholder="Job Title" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="editOrg" type="text" required placeholder="Organization" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <select id="editCategory" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
-          <option value="Government">Government</option>
-          <option value="Private">Private</option>
-          <option value="Online">Online</option>
-        </select>
-        <input id="editCity" type="text" required placeholder="City" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="editSalary" type="text" placeholder="Salary" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="editDeadline" type="date" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="editEducation" type="text" placeholder="Education" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="editPosts" type="text" placeholder="Number of posts" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
-        <textarea id="editDesc" required rows="3" placeholder="Full Description" class="col-span-1 sm:col-span-2 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
-        <div class="col-span-1 sm:col-span-2 flex justify-end gap-3 pt-3">
-          <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">Cancel</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow">Save Changes</button>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-3 pt-2">
+              <button type="reset" onclick="resetJobForm()" class="px-5 py-2.5 rounded-xl bg-slate-200 text-sm font-semibold">Cancel</button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">Save Vacancy</button>
+            </div>
+          </form>
         </div>
-      </form>
-    </div>
+
+        <!-- Jobs List -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b text-xs font-semibold text-slate-500 uppercase">
+                <tr>
+                  <th class="px-6 py-4">Title</th>
+                  <th class="px-6 py-4">Organization</th>
+                  <th class="px-6 py-4">Category</th>
+                  <th class="px-6 py-4">Fee</th>
+                  <th class="px-6 py-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="jobsTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Applications Management Section -->
+      <section id="sec-applications" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b text-xs font-semibold text-slate-500 uppercase">
+                <tr>
+                  <th class="px-6 py-4">Candidate</th>
+                  <th class="px-6 py-4">Position</th>
+                  <th class="px-6 py-4">Tracking ID</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="applicationsTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings & Fee Accounts Section -->
+      <section id="sec-settings" class="hidden space-y-6 max-w-2xl">
+        
+        <!-- Fee Accounts Configuration -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 font-bold flex items-center justify-center text-lg">💳</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">Fee Accounts Settings</h3>
+              <p class="text-xs text-slate-500">Update payment accounts displayed on the public portal.</p>
+            </div>
+          </div>
+
+          <form id="feeForm" class="space-y-4" onsubmit="saveFeeSettings(event)">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">EasyPaisa Account Title</label>
+                <input type="text" id="feeNameEasy" required class="w-full border rounded-xl px-4 py-2.5 text-sm" placeholder="Pakistan Jobs Hub" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">EasyPaisa Number</label>
+                <input type="text" id="feeNumEasy" required class="w-full border rounded-xl px-4 py-2.5 text-sm font-mono" placeholder="0300-1234567" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">JazzCash Account Title</label>
+                <input type="text" id="feeNameJazz" required class="w-full border rounded-xl px-4 py-2.5 text-sm" placeholder="Pakistan Jobs Hub" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">JazzCash Number</label>
+                <input type="text" id="feeNumJazz" required class="w-full border rounded-xl px-4 py-2.5 text-sm font-mono" placeholder="0300-7654321" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Bank Account Title & Title (HBL)</label>
+                <input type="text" id="feeBankName" required class="w-full border rounded-xl px-4 py-2.5 text-sm" placeholder="Pakistan Jobs Hub - HBL Corporate Branch" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">IBAN Number</label>
+                <input type="text" id="feeIBAN" required class="w-full border rounded-xl px-4 py-2.5 text-sm font-mono" placeholder="PK12 HABB 0001 2345 6789 00" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition shadow-md">Update Fee Accounts</button>
+          </form>
+        </div>
+
+        <!-- Notice Banner Configuration -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center text-lg">📢</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">Public Notice Banner</h3>
+              <p class="text-xs text-slate-500">Update the top alert ticker on the public portal.</p>
+            </div>
+          </div>
+
+          <form id="noticeForm" class="space-y-4" onsubmit="saveNotice(event)">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Notice Text</label>
+              <textarea id="noticeInput" required class="w-full border rounded-xl px-4 py-2.5 text-sm" rows="2" placeholder="Official directives for application fee submission..."></textarea>
+            </div>
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition">Update Notice</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <script>
-    const ADMIN_PIN = "1234";
-
-    function checkPin() {
-      const enteredPIN = document.getElementById("pinInput").value.trim();
-      const errorMsg = document.getElementById("pinError");
-      if (enteredPIN === ADMIN_PIN) {
-        document.getElementById("pinModal").style.display = "none";
-      } else {
-        errorMsg.classList.remove("hidden");
-      }
-    }
-
-    function getJobs() {
-      const saved = localStorage.getItem("pjh_jobs");
-      if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
-      }
-      return [];
-    }
-
-    function saveJobs(jobs) {
-      localStorage.setItem("pjh_jobs", JSON.stringify(jobs));
-      renderJobsTable();
-    }
-
-    function saveNotice() {
-      const val = document.getElementById("noticeInput").value.trim();
-      localStorage.setItem("pji_notice", val);
-      const msg = document.getElementById("noticeMsg");
-      msg.classList.remove("hidden");
-      setTimeout(() => msg.classList.add("hidden"), 2500);
-    }
-
-    function deleteJob(id) {
-      const jobs = getJobs().filter(j => j.id !== id);
-      saveJobs(jobs);
-    }
-
-    function getApplications() {
-      const saved = localStorage.getItem("pjh_applications");
-      if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
-      }
-      return [];
-    }
-
-    function clearApplications() {
-      localStorage.setItem("pjh_applications", JSON.stringify([]));
-      renderApplications();
-    }
-
-    function renderApplications() {
-      const apps = getApplications();
-      document.getElementById("statTotalApps").textContent = apps.length;
-      const tbody = document.getElementById("appsTableBody");
-
-      if (apps.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No applications received yet.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = apps.map(app => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3 font-semibold text-slate-900">${app.name}</td>
-          <td class="py-3 px-3 font-medium text-emerald-700">${app.jobTitle}</td>
-          <td class="py-3 px-3 text-xs text-slate-600">
-            <strong>Email:</strong> ${app.email}<br/>
-            <strong>Phone:</strong> ${app.phone}
-          </td>
-          <td class="py-3 px-3 text-xs text-slate-600">${app.education}</td>
-          <td class="py-3 px-3 text-xs text-slate-600 max-w-xs">${app.note}</td>
-          <td class="py-3 px-3 text-right text-xs text-slate-400">
-            ${app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : 'N/A'}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function openEditModal(id) {
-      const jobs = getJobs();
-      const job = jobs.find(j => j.id === id);
-      if (!job) return;
-
-      document.getElementById("editId").value = job.id;
-      document.getElementById("editTitle").value = job.title;
-      document.getElementById("editOrg").value = job.org;
-      document.getElementById("editCategory").value = job.category;
-      document.getElementById("editCity").value = job.city;
-      document.getElementById("editSalary").value = job.salary || "";
-      document.getElementById("editDeadline").value = job.deadline || "";
-      document.getElementById("editEducation").value = job.education || "";
-      document.getElementById("editPosts").value = job.posts || "";
-      document.getElementById("editDesc").value = job.description;
-
-      document.getElementById("editModal").classList.remove("hidden");
-      document.getElementById("editModal").classList.add("flex");
-    }
-
-    function closeEditModal() {
-      document.getElementById("editModal").classList.add("hidden");
-      document.getElementById("editModal").classList.remove("flex");
-    }
-
-    document.getElementById("editForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      const id = parseInt(document.getElementById("editId").value);
-      const jobs = getJobs();
-      const index = jobs.findIndex(j => j.id === id);
-      if (index !== -1) {
-        jobs[index] = {
-          id: id,
-          title: document.getElementById("editTitle").value.trim(),
-          org: document.getElementById("editOrg").value.trim(),
-          category: document.getElementById("editCategory").value,
-          city: document.getElementById("editCity").value.trim(),
-          type: "Full-Time",
-          salary: document.getElementById("editSalary").value.trim() || "",
-          deadline: document.getElementById("editDeadline").value,
-          education: document.getElementById("editEducation").value.trim() || "",
-          posts: document.getElementById("editPosts").value.trim() || "",
-          description: document.getElementById("editDesc").value.trim()
-        };
-        saveJobs(jobs);
-        closeEditModal();
-      }
-    });
-
-    function renderJobsTable() {
-      const jobs = getJobs();
-      document.getElementById("statTotalJobs").textContent = jobs.length;
-      document.getElementById("totalJobsBadge").textContent = `${jobs.length} Jobs`;
-      const tbody = document.getElementById("jobsTableBody");
-      if (jobs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No jobs posted yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = jobs.map(j => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-2 font-semibold text-slate-900">${j.title}</td>
-          <td class="py-3 px-2 text-slate-600">${j.org}</td>
-          <td class="py-3 px-2"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100">${j.category}</span></td>
-          <td class="py-3 px-2 text-slate-600">${j.city}</td>
-          <td class="py-3 px-2 text-rose-600 text-xs font-medium">${j.deadline || 'Open'}</td>
-          <td class="py-3 px-2 text-right space-x-2">
-            <button onclick="openEditModal(${j.id})" class="text-emerald-600 hover:text-emerald-800 text-xs font-bold px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
-            <button onclick="deleteJob(${j.id})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 rounded hover:bg-rose-50">Delete</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    document.getElementById("jobForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      const jobs = getJobs();
-      const newJob = {
-        id: Date.now(),
-        title: document.getElementById("jTitle").value.trim(),
-        org: document.getElementById("jOrg").value.trim(),
-        category: document.getElementById("jCategory").value,
-        city: document.getElementById("jCity").value.trim(),
-        type: "Full-Time",
-        salary: document.getElementById("jSalary").value.trim() || "",
-        deadline: document.getElementById("jDeadline").value || "",
-        education: document.getElementById("jEducation").value.trim() || "",
-        posts: document.getElementById("jPosts").value.trim() || "",
-        description: document.getElementById("jDesc").value.trim()
-      };
-      jobs.unshift(newJob);
-      saveJobs(jobs);
-      this.reset();
-    });
-
-    document.getElementById("noticeInput").value = localStorage.getItem("pji_notice") || "";
-    renderJobsTable();
-    renderApplications();
-  </script>
-</body>
-</html>
+    // LocalStorage Default Data
+    const defaultJobs = [
+      {
+        id: 1,
+        title: "Assistant Director (BPS-17)",
+        org: "Federal Public Service Commission (FPSC)",
+        category: "Government",
+        city: "Islamabad",
+        salary: "PKR 95,000 - 130,000",
+        education: "Masters / BS (16 Years)",
+        deadline: "2027-01-25",
+        fee: "PKR 300",
+        description: "Official federal administration, project coordination, and policy operational management across federal ministries. Direct recruitment via FPSC framework."
+      },
+      {
+        id: 2,
+        title: "Senior Full Stack Engineer",
+        org: "Systems Limited PK",
+        category: "Private",
+        city: "Lahore",
+        salary: "PKR 350,000 - 550,000",
+        education: "BS Computer Science",
+        deadline: "2027-01-20",
+        fee: "Free",
+        description: "Develop enterprise-grade cloud applications using modern front-end and back-end architectures. Minimum 3 years of production experience required."
+      },
+      {
+        id: 3,
+        title: "Remote Customer Operations Specialist",
+        org: "Global Cloud Tech",
+        category: "Online",
+        city: "Remote",
+        salary: "PKR 80,000 - 120,000",
+        education: "Bachelor's Degree",
+        deadline: "2027-01-30",
+        fee: "Free",
+        description: "Manage global customer support tickets via enterprise CRM systems. Stable fiber internet and strong written communication in English required."
+      },
+      {
+        id: 4,
+        title: "Sub-Inspector Police Services (BPS-11)",
+        org: "Punjab Police Department",
+        category: "Forces",
+        city: "Rawalpindi",
+        salary: "PKR 55,000 - 85,000",
+        education: "BA / BSc / BS",
+        deadline: "2027-01-18",
+        fee: "PKR 500",
+        description: "Maintain civil order, field investigations, and administrative policing duties. Meeting physical and medical standards is mandatory."
+      },
+      {
+        id: 5,
+        title: "Banking Operations Officer (OG-1)",
+        org: "Habib Bank Limited (HBL)",
+        category: "Banking",
+        city: "Karachi",
+        salary: "PKR 90,000 - 125,000",
+        education: "BBA / MBA / M.Com",
+        deadline: "2027-01-15",
+        fee: "Free",
+        description: "Handle branch retail operations, customer documentation, compliance audits, and account portfolio management."
+      },
+      {
+        id: 6,
+        title: "Senior Content Strategist (SEO)",
+        org: "Digital Horizon Agency",
+        category: "Online",
+        city: "Remote",
+        salary: "PKR 100,000 - 160,000",
+        education: "Any Masters / Bachelors",
+        deadline: "2027-02-01",
+        fee: "Free",
+        description: "Formulate and execute international content marketing, technical SEO, and organic growth strategies remotely."
+      },
+      {
+        id: 7,
+        title: "Medical Officer (BPS-17)",
+        org: "Primary & Secondary Healthcare",
+        category: "Healthcare",
+        city: "Multan",
+        salary: "PKR 110,000 - 150,000",
+        education: "MBBS (PMDC Registered)",
+        deadline: "2027-01-28",
+        fee: "PKR 1,000",
+        description: "Provide primary healthcare services, emergency response, and patient management at district health facilities."
+      },
+      {
+        id: 8,
+        title: "Data Analyst & BI Developer",
+        org: "Telenor Pakistan",
+        category: "Private",
+        city: "Islamabad",
+        salary: "PKR 200,000 - 300,000",
+        education: "BS Data Science / CS",
+        deadline: "2027-02-05",
+        fee: "Free",
+        de
