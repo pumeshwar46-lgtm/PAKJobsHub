@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pakistan Jobs Hub - Comprehensive National Career Portal</title>
+  <title>Pakistan Jobs Hub - Official Career & Recruitment Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -51,7 +51,6 @@
         <button onclick="filterCategory('Education')" id="btn-Education" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Education</button>
         <button onclick="filterCategory('NGO/Contracts')" id="btn-NGO/Contracts" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">NGO & Contracts</button>
         
-        <!-- Discreet Admin Link -->
         <a href="admin.html" class="text-slate-200 hover:text-white text-xs opacity-40 hover:opacity-100 transition ml-2">Admin</a>
       </nav>
     </div>
@@ -140,18 +139,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-1">
             <strong class="text-emerald-400 block font-semibold text-sm">EasyPaisa</strong>
-            <p class="text-slate-400">Account Title: Pakistan Jobs Hub</p>
-            <p class="text-slate-200 font-mono">0300-1234567</p>
+            <p id="feeEasyName" class="text-slate-400">Account Title: Pakistan Jobs Hub</p>
+            <p id="feeEasyNum" class="text-slate-200 font-mono">0300-1234567</p>
           </div>
           <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-1">
             <strong class="text-blue-400 block font-semibold text-sm">JazzCash</strong>
-            <p class="text-slate-400">Account Title: Pakistan Jobs Hub</p>
-            <p class="text-slate-200 font-mono">0300-7654321</p>
+            <p id="feeJazzName" class="text-slate-400">Account Title: Pakistan Jobs Hub</p>
+            <p id="feeJazzNum" class="text-slate-200 font-mono">0300-7654321</p>
           </div>
           <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-1">
             <strong class="text-amber-400 block font-semibold text-sm">Bank Account</strong>
-            <p class="text-slate-400">HBL - Corporate Branch</p>
-            <p class="text-slate-200 font-mono">PK12 HABB 0001 2345 6789 00</p>
+            <p id="feeBankName" class="text-slate-400">HBL - Corporate Branch</p>
+            <p id="feeBankIban" class="text-slate-200 font-mono">PK12 HABB 0001 2345 6789 00</p>
           </div>
         </div>
         
@@ -361,6 +360,4 @@
         org: "Telenor Pakistan",
         category: "Private",
         city: "Islamabad",
-        salary: "PKR 200,000 - 300,000",
-        education: "BS Data Science / CS",
-        dea
+        salary: "PKR 200,000 - 3
