@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pakistan Jobs Hub - Official Portal</title>
+  <title>Pakistan Jobs Hub - Official Career & Recruitment Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -25,7 +25,7 @@
   <div class="bg-emerald-950 text-emerald-100 text-xs sm:text-sm py-2 px-4 shadow">
     <div class="max-w-7xl mx-auto flex items-center gap-3 overflow-hidden">
       <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-[10px] uppercase shrink-0">Official Notice</span>
-      <p id="noticeText" class="truncate">Submit your applications directly. All recruitments are processed through official channels.</p>
+      <p id="noticeText" class="truncate">All recruitments are processed through official channels. Check fee guidelines before submission.</p>
     </div>
   </div>
 
@@ -45,18 +45,20 @@
         <button onclick="filterCategory('Government')" id="btn-Government" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Govt</button>
         <button onclick="filterCategory('Private')" id="btn-Private" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Private</button>
         <button onclick="filterCategory('Online')" id="btn-Online" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Online</button>
+        <button onclick="filterCategory('Banking')" id="btn-Banking" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Banking</button>
+        <button onclick="filterCategory('Forces')" id="btn-Forces" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">Forces</button>
         
         <!-- Discreet Admin Link -->
-        <a href="admin.html" class="text-slate-200 hover:text-white text-xs opacity-60 hover:opacity-100 transition ml-2">Admin Portal</a>
+        <a href="admin.html" class="text-slate-200 hover:text-white text-xs opacity-40 hover:opacity-100 transition ml-2">Admin</a>
       </nav>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section class="bg-gradient-to-br from-primary via-secondary to-slate-900 text-white py-12 px-4 shadow-inner">
+  <section class="bg-gradient-to-br from-primary via-secondary to-slate-900 text-white py-14 px-4 shadow-inner">
     <div class="max-w-4xl mx-auto text-center">
-      <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Your Shortcut to Official & Verified Careers</h2>
-      <p class="text-emerald-100 text-sm sm:text-base mb-8">Access national government vacancies, top private enterprises, and global remote opportunities.</p>
+      <h2 class="text-3xl sm:text-5xl font-extrabold mb-4 leading-tight">Your Gateway to Official & Verified Careers</h2>
+      <p class="text-emerald-100 text-sm sm:text-base mb-8 max-w-2xl mx-auto">Access national government vacancies, corporate enterprises, armed forces, banking sectors, and global remote opportunities.</p>
 
       <!-- Search & Filter Bar -->
       <div class="bg-white p-3 rounded-2xl shadow-2xl flex flex-col md:flex-row gap-3 text-slate-800">
@@ -67,113 +69,193 @@
           <option value="Lahore">Lahore</option>
           <option value="Karachi">Karachi</option>
           <option value="Rawalpindi">Rawalpindi</option>
+          <option value="Peshawar">Peshawar</option>
+          <option value="Quetta">Quetta</option>
           <option value="Remote">Remote</option>
         </select>
         <button onclick="applyFilters()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl transition">Search</button>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-white/10 text-xs">
+        <div class="bg-white/10 rounded-xl p-3 backdrop-blur border border-white/10">
+          <span class="block text-emerald-200">Total Openings</span>
+          <strong id="stat-total" class="text-lg">0</strong>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 backdrop-blur border border-white/10">
+          <span class="block text-emerald-200">Govt & Forces</span>
+          <strong id="stat-govt" class="text-lg">0</strong>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 backdrop-blur border border-white/10">
+          <span class="block text-emerald-200">Corporate & Bank</span>
+          <strong id="stat-pvt" class="text-lg">0</strong>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 backdrop-blur border border-white/10">
+          <span class="block text-emerald-200">Remote Opportunities</span>
+          <strong id="stat-online" class="text-lg">0</strong>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full">
-    <div class="flex items-center justify-between mb-6">
-      <h3 class="text-xl font-bold text-slate-800">Available Vacancies</h3>
-      <span id="resultCount" class="text-sm font-semibold text-slate-500">Showing 0 jobs</span>
+  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-12">
+    
+    <!-- Available Jobs Section -->
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold text-slate-800">Available Vacancies</h3>
+        <span id="resultCount" class="text-sm font-semibold text-slate-500">Showing 0 jobs</span>
+      </div>
+
+      <!-- Jobs Grid -->
+      <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200">
+        <p class="text-lg font-bold text-slate-700">No matching vacancies found</p>
+        <p class="text-sm text-slate-500 mt-1">Try broadening your search criteria.</p>
+      </div>
     </div>
 
-    <!-- Jobs Grid -->
-    <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <!-- Processing Fee & Payment Guidelines -->
+    <section class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800">
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-900 font-bold flex items-center justify-center text-lg">💳</span>
+          <div>
+            <h3 class="text-xl font-bold">Application Processing Fee Guidelines</h3>
+            <p class="text-xs text-slate-400">Official directives for application fee submission</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6">
+          Some government and corporate recruitments require a mandatory non-refundable processing fee. Please ensure you deposit the exact fee amount in the designated official accounts before submitting your application form.
+        </p>
 
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200">
-      <p class="text-lg font-bold text-slate-700">No matching vacancies found</p>
-      <p class="text-sm text-slate-500 mt-1">Try broadening your search criteria.</p>
-    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+            <strong class="text-emerald-400 block font-semibold text-sm">EasyPaisa</strong>
+            <p class="text-slate-400">Account Title: Pakistan Jobs Hub</p>
+            <p class="text-slate-200 font-mono">0300-1234567</p>
+          </div>
+          <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+            <strong class="text-blue-400 block font-semibold text-sm">JazzCash</strong>
+            <p class="text-slate-400">Account Title: Pakistan Jobs Hub</p>
+            <p class="text-slate-200 font-mono">0300-7654321</p>
+          </div>
+          <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-1">
+            <strong class="text-amber-400 block font-semibold text-sm">Bank Account</strong>
+            <p class="text-slate-400">HBL - Corporate Branch</p>
+            <p class="text-slate-200 font-mono">PK12 HABB 0001 2345 6789 00</p>
+          </div>
+        </div>
+        
+        <p class="text-xs text-slate-500 mt-6">* Note: Keep the transaction receipt / SMS screenshot safe as it may be required during verification.</p>
+      </div>
+    </section>
 
     <!-- Results/Status Lookup Section -->
-    <section class="mt-16 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-      <h3 class="text-lg font-bold text-slate-800 mb-2">Check Application Status</h3>
-      <p class="text-sm text-slate-500 mb-4">Enter your tracking ID or Email to check processing status.</p>
-      <div class="flex flex-col sm:flex-row gap-3 max-w-md">
-        <input id="statusInput" type="text" placeholder="Enter Tracking ID or Email..." class="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm" />
-        <button onclick="checkStatus()" class="bg-slate-900 text-white font-semibold px-6 py-2.5 rounded-xl hover:bg-slate-800 transition">Check Status</button>
+    <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <h3 class="text-xl font-bold text-slate-800 mb-2">Check Application Status</h3>
+      <p class="text-sm text-slate-500 mb-6">Enter your tracking ID or Email to check processing status.</p>
+      <div class="flex flex-col sm:flex-row gap-3 max-w-lg">
+        <input id="statusInput" type="text" placeholder="Enter Tracking ID (e.g. PK-123456) or Email..." class="flex-1 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button onclick="checkStatus()" class="bg-slate-900 text-white font-semibold px-6 py-3 rounded-xl hover:bg-slate-800 transition">Check Status</button>
       </div>
-      <p id="statusResult" class="text-sm font-semibold mt-4 text-emerald-600 hidden"></p>
+      <p id="statusResult" class="text-sm font-semibold mt-4 text-emerald-600 hidden p-4 bg-emerald-50 rounded-xl border border-emerald-200"></p>
     </section>
   </main>
 
   <!-- Job Detail & Application Modal -->
   <div id="jobModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="bg-gradient-to-r from-primary to-secondary text-white p-6 rounded-t-2xl flex items-start justify-between">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
+      <div class="bg-gradient-to-r from-primary to-secondary text-white p-6 rounded-t-3xl flex items-start justify-between gap-4">
         <div>
-          <span id="mCategory" class="text-xs font-bold uppercase bg-white/20 px-2.5 py-0.5 rounded-full inline-block mb-2"></span>
-          <h3 id="mTitle" class="text-xl font-bold"></h3>
+          <span id="mCategory" class="text-xs font-bold uppercase bg-white/20 px-3 py-1 rounded-full inline-block mb-2"></span>
+          <h3 id="mTitle" class="text-2xl font-bold leading-tight"></h3>
           <p id="mOrg" class="text-emerald-100 text-sm mt-1"></p>
         </div>
-        <button onclick="closeModal()" class="text-white/70 hover:text-white text-2xl font-bold">&times;</button>
+        <button onclick="closeModal()" class="text-white/70 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <div class="p-6 space-y-6">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-slate-50 p-4 rounded-xl border">
-          <div><span class="text-slate-500 block text-xs">Location</span><strong id="mCity"></strong></div>
-          <div><span class="text-slate-500 block text-xs">Salary</span><strong id="mSalary"></strong></div>
-          <div><span class="text-slate-500 block text-xs">Deadline</span><strong id="mDeadline" class="text-rose-600"></strong></div>
-          <div><span class="text-slate-500 block text-xs">Education</span><strong id="mEducation"></strong></div>
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div><span class="text-slate-400 block text-xs">Location</span><strong id="mCity" class="text-slate-800"></strong></div>
+          <div><span class="text-slate-400 block text-xs">Salary / Pay</span><strong id="mSalary" class="text-slate-800"></strong></div>
+          <div><span class="text-slate-400 block text-xs">Deadline</span><strong id="mDeadline" class="text-rose-600"></strong></div>
+          <div><span class="text-slate-400 block text-xs">Qualification</span><strong id="mEducation" class="text-slate-800"></strong></div>
         </div>
 
         <div>
-          <h4 class="font-bold text-slate-800 mb-1">Job Description</h4>
-          <p id="mDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+          <h4 class="font-bold text-slate-800 mb-2">Job Description & Eligibility</h4>
+          <p id="mDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
         </div>
 
         <!-- Application Form -->
-        <div class="bg-slate-50 p-6 rounded-2xl border">
-          <h4 class="font-bold text-slate-800 mb-4">Official Application Form</h4>
+        <div class="bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200">
+          <div class="flex items-center gap-3 mb-6">
+            <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-lg">📝</span>
+            <div>
+              <h4 class="font-bold text-slate-800 text-base">Official Application Form</h4>
+              <p class="text-xs text-slate-500">Submit your details directly to the recruitment portal.</p>
+            </div>
+          </div>
+
           <form id="applyForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4" onsubmit="submitApplication(event)">
             <input type="hidden" id="appJobId" />
             <input type="hidden" id="appJobTitle" />
+            
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
-              <input type="text" id="appName" required class="w-full border rounded-xl px-3.5 py-2 text-sm" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Full Name *</label>
+              <input type="text" id="appName" required placeholder="e.g. Muhammad Bilal" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
+            
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
-              <input type="email" id="appEmail" required class="w-full border rounded-xl px-3.5 py-2 text-sm" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email *</label>
+              <input type="email" id="appEmail" required placeholder="e.g. bilal@example.com" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
+            
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Phone *</label>
-              <input type="tel" id="appPhone" required class="w-full border rounded-xl px-3.5 py-2 text-sm" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Phone / WhatsApp *</label>
+              <input type="tel" id="appPhone" required placeholder="e.g. 0300-1234567" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
+            
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Education *</label>
-              <select id="appEducation" required class="w-full border rounded-xl px-3.5 py-2 text-sm bg-white">
-                <option value="Matric">Matric</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Bachelor">Bachelor</option>
-                <option value="Master/PhD">Master/PhD</option>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Highest Qualification *</label>
+              <select id="appEducation" required class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Matric / O-Level">Matric / O-Level</option>
+                <option value="Intermediate / A-Level">Intermediate / A-Level</option>
+                <option value="Bachelor">Bachelor Degree (14-16 Years)</option>
+                <option value="Master / PhD">Master / PhD</option>
               </select>
             </div>
+
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Experience / Cover Note *</label>
-              <textarea id="appNote" required rows="2" class="w-full border rounded-xl px-3.5 py-2 text-sm"></textarea>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Experience / Cover Note *</label>
+              <textarea id="appNote" required rows="3" placeholder="Briefly describe your experience, skills, and why you are suitable for this role..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
-            <div class="sm:col-span-2 flex justify-end gap-3 pt-2">
-              <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 text-sm font-semibold">Cancel</button>
-              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Submit Application</button>
+
+            <div class="sm:col-span-2 flex justify-end gap-3 pt-4 border-t border-slate-200">
+              <button type="button" onclick="closeModal()" class="px-6 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-300 transition">Cancel</button>
+              <button type="submit" class="px-8 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition shadow-md">Submit Application</button>
             </div>
           </form>
-          <p id="applySuccessMsg" class="hidden mt-4 p-3 bg-emerald-100 text-emerald-800 rounded-xl text-sm font-semibold">
-            ✓ Application submitted! It will be reviewed by the admin.
+          
+          <p id="applySuccessMsg" class="hidden mt-4 p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-sm font-semibold">
+            ✓ Application submitted successfully! It will be reviewed by the admin.
           </p>
         </div>
       </div>
     </div>
   </div>
 
-  <footer class="bg-slate-900 text-slate-400 py-8 px-4 mt-auto">
+  <footer class="bg-slate-900 text-slate-400 py-10 px-4 mt-auto border-t border-slate-800">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <p>&copy; 2026 Pakistan Jobs Hub. All rights reserved.</p>
+      <p>&copy; 2026 Pakistan Jobs Hub. All Rights Reserved.</p>
+      <div class="flex gap-6">
+        <a href="index.html" class="hover:text-white transition">Home</a>
+        <a href="admin.html" class="hover:text-white transition">Admin Portal</a>
+      </div>
     </div>
   </footer>
 
@@ -182,13 +264,13 @@
       {
         id: 1,
         title: "Assistant Director (BPS-17)",
-        org: "Federal Public Service Commission",
+        org: "Federal Public Service Commission (FPSC)",
         category: "Government",
         city: "Islamabad",
         salary: "PKR 95,000 - 130,000",
-        education: "Masters / BS",
+        education: "Masters / BS (16 Years)",
         deadline: "2027-01-25",
-        description: "Official federal administration duties."
+        description: "Official federal administration, project coordination, and policy operational management across federal ministries. Direct recruitment via FPSC framework."
       },
       {
         id: 2,
@@ -199,18 +281,84 @@
         salary: "PKR 350,000 - 550,000",
         education: "BS Computer Science",
         deadline: "2027-01-20",
-        description: "Develop enterprise-grade cloud applications."
+        description: "Develop enterprise-grade cloud applications using modern front-end and back-end architectures. Minimum 3 years of production experience required."
       },
       {
         id: 3,
-        title: "Remote Customer Support",
+        title: "Remote Customer Operations Specialist",
         org: "Global Cloud Tech",
         category: "Online",
         city: "Remote",
         salary: "PKR 80,000 - 120,000",
         education: "Bachelor's Degree",
         deadline: "2027-01-30",
-        description: "Manage global customer support tickets."
+        description: "Manage global customer support tickets via enterprise CRM systems. Stable fiber internet and strong written communication in English required."
+      },
+      {
+        id: 4,
+        title: "Sub-Inspector Police Services (BPS-11)",
+        org: "Punjab Police Department",
+        category: "Forces",
+        city: "Rawalpindi",
+        salary: "PKR 55,000 - 85,000",
+        education: "BA / BSc / BS",
+        deadline: "2027-01-18",
+        description: "Maintain civil order, field investigations, and administrative policing duties. Meeting physical and medical standards is mandatory."
+      },
+      {
+        id: 5,
+        title: "Banking Operations Officer (OG-1)",
+        org: "Habib Bank Limited (HBL)",
+        category: "Banking",
+        city: "Karachi",
+        salary: "PKR 90,000 - 125,000",
+        education: "BBA / MBA / M.Com",
+        deadline: "2027-01-15",
+        description: "Handle branch retail operations, customer documentation, compliance audits, and account portfolio management."
+      },
+      {
+        id: 6,
+        title: "Senior Content Strategist (SEO)",
+        org: "Digital Horizon Agency",
+        category: "Online",
+        city: "Remote",
+        salary: "PKR 100,000 - 160,000",
+        education: "Any Masters / Bachelors",
+        deadline: "2027-02-01",
+        description: "Formulate and execute international content marketing, technical SEO, and organic growth strategies remotely."
+      },
+      {
+        id: 7,
+        title: "Medical Officer (BPS-17)",
+        org: "Primary & Secondary Healthcare",
+        category: "Government",
+        city: "Multan",
+        salary: "PKR 110,000 - 150,000",
+        education: "MBBS (PMDC Registered)",
+        deadline: "2027-01-28",
+        description: "Provide primary healthcare services, emergency response, and patient management at district health facilities."
+      },
+      {
+        id: 8,
+        title: "Data Analyst & BI Developer",
+        org: "Telenor Pakistan",
+        category: "Private",
+        city: "Islamabad",
+        salary: "PKR 200,000 - 300,000",
+        education: "BS Data Science / CS",
+        deadline: "2027-02-05",
+        description: "Analyze large scale telecom datasets, build interactive dashboards, and derive actionable business insights."
+      },
+      {
+        id: 9,
+        title: "General Duty Medical Assistant (GDMA)",
+        org: "Pakistan Army Medical Corps",
+        category: "Forces",
+        city: "Rawalpindi",
+        salary: "PKR 45,000 - 65,000",
+        education: "FSc Pre-Medical",
+        deadline: "2027-02-10",
+        description: "Assist medical staff in military hospitals, handle field medical units, and manage patient triage."
       }
     ];
 
@@ -218,145 +366,13 @@
 
     function getJobs() {
       const saved = localStorage.getItem("pjh_jobs");
-      if (saved) try { return JSON.parse(saved); } catch (e) {}
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
       localStorage.setItem("pjh_jobs", JSON.stringify(defaultJobs));
       return defaultJobs;
     }
 
-    function filterCategory(cat) {
-      activeCategory = cat;
-      document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("bg-white/20"));
-      const btn = document.getElementById(`btn-${cat}`);
-      if (btn) btn.classList.add("bg-white/20");
-      applyFilters();
-    }
-
-    function badgeColor(cat) {
-      if (cat === "Government") return "bg-emerald-100 text-emerald-800";
-      if (cat === "Private") return "bg-blue-100 text-blue-800";
-      return "bg-amber-100 text-amber-800";
-    }
-
-    function applyFilters() {
-      const jobs = getJobs();
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const city = document.getElementById("cityFilter").value;
-
-      const filtered = jobs.filter(j => {
-        const matchCat = activeCategory === "All" || j.category === activeCategory;
-        const matchCity = city === "All" || j.city.toLowerCase() === city.toLowerCase();
-        const matchQ = !q || j.title.toLowerCase().includes(q) || j.org.toLowerCase().includes(q) || j.description.toLowerCase().includes(q);
-        return matchCat && matchCity && matchQ;
-      });
-
-      document.getElementById("resultCount").textContent = `Showing ${filtered.length} job${filtered.length === 1 ? '' : 's'}`;
-      const grid = document.getElementById("jobsGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (filtered.length === 0) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-      empty.classList.add("hidden");
-
-      grid.innerHTML = filtered.map(j => `
-        <article class="bg-white rounded-2xl border p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor(j.category)}">${j.category}</span>
-              <span class="text-xs text-slate-500">${j.city}</span>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900">${j.title}</h3>
-            <p class="text-sm text-emerald-700 font-medium mt-1">${j.org}</p>
-            <p class="text-sm text-slate-600 mt-3 line-clamp-2">${j.description}</p>
-          </div>
-          <div class="mt-6 pt-4 border-t flex items-center justify-between">
-            <div>
-              <span class="text-[10px] text-slate-400 block">Deadline</span>
-              <span class="text-xs font-bold text-rose-600">${j.deadline || 'Open'}</span>
-            </div>
-            <button onclick="openModal(${j.id})" class="bg-slate-900 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">Apply Now</button>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function openModal(id) {
-      const jobs = getJobs();
-      const job = jobs.find(j => j.id === id);
-      if (!job) return;
-
-      document.getElementById("mCategory").textContent = job.category;
-      document.getElementById("mTitle").textContent = job.title;
-      document.getElementById("mOrg").textContent = job.org;
-      document.getElementById("mCity").textContent = job.city;
-      document.getElementById("mSalary").textContent = job.salary || "Competitive";
-      document.getElementById("mDeadline").textContent = job.deadline || "Open";
-      document.getElementById("mEducation").textContent = job.education || "As required";
-      document.getElementById("mDesc").textContent = job.description;
-
-      document.getElementById("appJobId").value = job.id;
-      document.getElementById("appJobTitle").value = job.title;
-
-      document.getElementById("applySuccessMsg").classList.add("hidden");
-      document.getElementById("applyForm").reset();
-
-      document.getElementById("jobModal").classList.remove("hidden");
-      document.getElementById("jobModal").classList.add("flex");
-    }
-
-    function closeModal() {
-      document.getElementById("jobModal").classList.add("hidden");
-      document.getElementById("jobModal").classList.remove("flex");
-    }
-
-    function submitApplication(e) {
-      e.preventDefault();
-      const trackingId = "PK-" + Math.floor(100000 + Math.random() * 900000);
-      const newApp = {
-        trackingId: trackingId,
-        jobId: document.getElementById("appJobId").value,
-        jobTitle: document.getElementById("appJobTitle").value,
-        name: document.getElementById("appName").value,
-        email: document.getElementById("appEmail").value,
-        phone: document.getElementById("appPhone").value,
-        education: document.getElementById("appEducation").value,
-        note: document.getElementById("appNote").value,
-        status: "Under Review",
-        appliedAt: new Date().toISOString()
-      };
-
-      const apps = JSON.parse(localStorage.getItem("pjh_applications") || "[]");
-      apps.unshift(newApp);
-      localStorage.setItem("pjh_applications", JSON.stringify(apps));
-
-      document.getElementById("applySuccessMsg").textContent = `✓ Application Submitted! Tracking ID: ${trackingId}`;
-      document.getElementById("applySuccessMsg").classList.remove("hidden");
-      document.getElementById("applyForm").reset();
-    }
-
-    function checkStatus() {
-      const input = document.getElementById("statusInput").value.trim().toLowerCase();
-      const apps = JSON.parse(localStorage.getItem("pjh_applications") || "[]");
-      const found = apps.find(a => 
-        a.trackingId.toLowerCase() === input || 
-        a.email.toLowerCase() === input
-      );
-
-      const msgEl = document.getElementById("statusResult");
-      msgEl.classList.remove("hidden");
-
-      if (found) {
-        msgEl.textContent = `Status for ${found.jobTitle}: ${found.status} (Applied on ${new Date(found.appliedAt).toLocaleDateString()})`;
-        msgEl.className = "text-sm font-semibold mt-4 text-emerald-600";
-      } else {
-        msgEl.textContent = "No application found matching this Tracking ID or Email.";
-        msgEl.className = "text-sm font-semibold mt-4 text-rose-600";
-      }
-    }
-
-    applyFilters();
-  </script>
-</body>
-</html>
+    function loadNotice() {
+      const notice = localStorage.getItem("pji_notice");
+      if (notice && notice.trim() !
