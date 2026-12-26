@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIP Admin Dashboard — Pakistan Jobs Hub</title>
+  <style>
+    :root { --primary: #0f766e; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1; --danger: #dc2626; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    .login-box { max-width: 400px; margin: 80px auto; text-align: center; }
+    h1, h2, h3 { margin-bottom: 8px; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; margin-bottom: 10px; }
+    .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; font-size: 0.88rem; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .error { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; display: none; }
+    .success { color: #059669; font-size: 0.85rem; margin-top: 8px; display: none; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="card login-box">
+    <h2>VIP Admin Access</h2>
+    <p class="muted">Pakistan Jobs Hub Control Panel</p>
+    <input id="pinInput" type="password" placeholder="Admin PIN (default: admin123)" />
+    <div id="pinError" class="error">Galat PIN! Dubara koshish karein.</div>
+    <button class="btn btn-primary" style="width:100%;" onclick="unlock()">Unlock Dashboard</button>
+  </div>
+
+  <div id="dashboardView" class="container" style="display:none;">
+    <div class="header">
+      <div>
+        <h1>VIP Admin Dashboard</h1>
+        <p class="muted" style="margin:0;">Add, Edit, Feature &amp; Delete Jobs with Live Sync</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="btn" style="background:#ecfdf5; color:#065f46;">Live Local Sync</span>
+        <a href="index.html" class="btn btn-primary">Public Portal</a>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div>Total Jobs</div><div id="stTotal" class="num">0</div></div>
+      <div class="stat"><div>Featured VIP</div><div id="stVip" class="num">0</div></div>
+      <div class="stat"><div>Government</div><div id="stGovt" class="num">0</div></div>
+      <div class="stat"><div>Private / IT / Bank</div><div id="stOther" class="num">0</div></div>
+    </div>
+
+    <div class="card">
+      <h3 id="formTitle">Add New Job</h3>
+      <input type="hidden" id="editId" />
+      <div class="grid-2">
+        <input id="jTitle" placeholder="Job Title" />
+        <input id="jOrg" placeholder="Organization / Company" />
+      </div>
+      <div class="grid-3">
+        <select id="jCity">
+          <option>Islamabad</option><option>Lahore</option><option>Karachi</option>
+          <option>Rawalpindi</option><option>Peshawar</option><option>Quetta</option>
+          <option>Multan</option><option>Faisalabad</option><option>Remote</option>
+        </select>
+        <select id="jCat">
+          <option>Government</option><option>Private</option><option>Banking</option>
+          <option>IT &amp; Software</option><option>Education</option><option>Healthcare</option>
+          <option>Remote</option>
+        </select>
+        <select id="jType">
+          <option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <input id="jSalary" placeholder="Salary (e.g. 80,000 PKR)" />
+        <input id="jDeadline" type="date" title="Last Date" />
+        <input id="jLink" placeholder="Apply Link (https://...)" />
+      </div>
+      <textarea id="jDesc" rows="3" placeholder="Description &amp; Requirements"></textarea>
+      <label style="display:inline-flex; align-items:center; gap:6px; margin-bottom:12px; font-size:0.9rem;">
+        <input id="jVip" type="checkbox" style="width:auto; margin:0;" /> Mark as Featured VIP Job
+      </label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveJob()">Publish Job</button>
+        <button class="btn" onclick="resetForm()">Cancel Edit</button>
+        <button class="btn" onclick="exportJson()">Export JSON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Payment Accounts (JazzCash, Easypaisa &amp; Bank)</h3>
+      <p class="muted">Yahan se update kiye gaye accounts public portal (index.html) par nazar aayenge.</p>
+      <div class="grid-2">
+        <div>
+          <h4>JazzCash</h4>
+          <input id="jcTitle" placeholder="Account Title" />
+          <input id="jcNumber" placeholder="JazzCash Number (e.g. 0300-1234567)" />
+        </div>
+        <div>
+          <h4>Easypaisa</h4>
+          <input id="epTitle" placeholder="Account Title" />
+          <input id="epNumber" placeholder="Easypaisa Number (e.g. 0345-1234567)" />
+        </div>
+      </div>
+      <h4>Bank Account</h4>
+      <div class="grid-3">
+        <input id="bkName" placeholder="Bank Name (e.g. Meezan Bank / HBL)" />
+        <input id="bkTitle" placeholder="Account Title" />
+        <input id="bkNumber" placeholder="Account Number / IBAN" />
+      </div>
+      <button class="btn btn-primary" onclick="saveAccounts()">Save Accounts</button>
+      <div id="accSuccess" class="success">Payment accounts save ho gaye hain!</div>
+    </div>
+
+    <div class="card">
+      <h3>Change Admin PIN</h3>
+      <p class="muted">Apna Admin login PIN yahan se tabdeel karein.</p>
+      <div class="grid-3">
+        <input id="oldPin" type="password" placeholder="Current PIN" />
+        <input id="newPin" type="password" placeholder="New PIN (min 4 chars)" />
+        <input id="confirmPin" type="password" placeholder="Confirm New PIN" />
+      </div>
+      <button class="btn btn-primary" onclick="changePin()">Update PIN</button>
+      <div id="pinChangeError" class="error" style="margin-top:8px;"></div>
+      <div id="pinChangeSuccess" class="success">Admin PIN kamyabi se tabdeel ho gaya!</div>
+    </div>
+
+    <div class="card">
+      <h3>Manage Live Jobs</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Job &amp; Organization</th>
+              <th>City / Cat</th>
+              <th>Deadline</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const JOBS_KEY = "pjh_jobs_v1";
+    const ACCOUNTS_KEY = "pjh_accounts_v1";
+    const PIN_KEY = "pjh_admin_pin_v1";
+
+    function getPin() { return localStorage.getItem(PIN_KEY) || "admin123"; }
+    function loadJobs() { try { return JSON.parse(localStorage.getItem(JOBS_KEY)) || []; } catch { return []; } }
+    function saveJobs(jobs) { localStorage.setItem(JOBS_KEY, JSON.stringify(jobs)); }
+    function loadAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {
+          jazzcash: { title: "", number: "" },
+          easypaisa: { title: "", number: "" },
+          bank: { bankName: "", title: "", number: "" }
+        };
+      } catch {
+        return { jazzcash: { title: "", number: "" }, easypaisa: { title: "", number: "" }, bank: { bankName: "", title: "", number: "" } };
+      }
+    }
+    function unlock() {
+      const val = document.getElementById("pinInput").value;
+      if (val === getPin()) {
+        document.getElementById("pinError").style.display = "none";
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashboardView").style.display = "block";
+        fillAccounts();
+        renderTable();
+      } else {
+        document.getElementById("pinError").style.display = "block";
+      }
+    }
+    function fillAccounts() {
+      const a = loadAccounts();
+      document.getElementById("jcTitle").value = a.jazzcash?.title || "";
+      document.getElementById("jcNumber").value = a.jazzcash?.number || "";
+      document.getElementById("epTitle").value = a.easypaisa?.title || "";
+      document.getElementById("epNumber").value = a.easypaisa?.number || "";
+      document.getElementById("bkName").value = a.bank?.bankName || "";
+      document.getElementById("bkTitle").value = a.bank?.title || "";
+      document.getElementById("bkNumber").value = a.bank?.number || "";
+    }
+    function saveAccounts() {
+      const data = {
+        jazzcash: { title: document.getElementById("jcTitle").value.trim(), number: document.getElementById("jcNumber").value.trim() },
+        easypaisa: { title: document.getElementById("epTitle").value.trim(), number: document.getElementById("epNumber").value.trim() },
+        bank: {
+          bankName: document.getElementById("bkName").value.trim(),
+          title: document.getElementById("bkTitle").value.trim(),
+          number: document.getElementById("bkNumber").value.trim()
+        }
+      };
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(data));
+      const msg = document.getElementById("accSuccess");
+      msg.style.display = "block";
+      setTimeout(() => { msg.style.display = "none"; }, 2500);
+    }
+    function changePin() {
+      const oldP = document.getElementById("oldPin").value;
+      const newP = document.getElementById("newPin").value.trim();
+      const confP = document.getElementById("confirmPin").value.trim();
+      const err = document.getElementById("pinChangeError");
+      const ok = document.getElementById("pinChangeSuccess");
+      err.style.display = "none";
+      ok.style.display = "none";
+      if (oldP !== getPin()) { err.textContent = "Current PIN galat hai."; err.style.display = "block"; return; }
+      if (newP.length < 4) { err.textContent = "Naya PIN kam az kam 4 characters ka hona chahiye."; err.style.display = "block"; return; }
+      if (newP !== confP) { err.textContent = "New PIN aur Confirm PIN match nahi kar rahe."; err.style.display = "block"; return; }
+      localStorage.setItem(PIN_KEY, newP);
+      document.getElementById("oldPin").value = "";
+      document.getElementById("newPin").value = "";
+      document.getElementById("confirmPin").value = "";
+      ok.style.display = "block";
+      setTimeout(() => { ok.style.display = "none"; }, 2500);
+    }
+    function saveJob() {
+      const title = document.getElementById("jTitle").value.trim();
+      if (!title) return alert("Job title zaroori hai.");
+      const jobs = loadJobs();
+      const id = document.getElementById("editId").value || String(Date.now());
+      const job = {
+        id,
+        title,
+        org: document.getElementById("jOrg").value.trim(),
+        city: document.getElementById("jCity").value,
+        category: document.getElementById("jCat").value,
+        type: document.getElementById("jType").value,
+        salary: document.getElementById("jSalary").value.trim(),
+        deadline: document.getElementById("jDeadline").value,
+        applyLink: document.getElementById("jLink").value.trim(),
+        description: document.getElementById("jDesc").value.trim(),
+        featured: document.getElementById("jVip").checked
+      };
+      const idx = jobs.findIndex(j => j.id === id);
+      if (idx >= 0) jobs[idx] = job; else jobs.unshift(job);
+      saveJobs(jobs);
+      resetForm();
+      renderTable();
+    }
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Add New Job";
+      ["jTitle","jOrg","jSalary","jDeadline","jLink","jDesc"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("jVip").checked = false;
+    }
+    function editJob(id) {
+      const j = loadJobs().find(x => x.id === id);
+      if (!j) return;
+      document.getElementById("editId").value = j.id;
+      document.getElementById("formTitle").textContent = "Edit Job";
+      document.getElementById("jTitle").value = j.title || "";
+      document.getElementById("jOrg").value = j.org || "";
+      document.getElementById("jCity").value = j.city || "Islamabad";
+      document.getElementById("jCat").value = j.category || "Government";
+      document.getElementById("jType").value = j.type || "Full-time";
+      document.getElementById("jSalary").value = j.salary || "";
+      document.getElementById("jDeadline").value = j.deadline || "";
+      document.getElementById("jLink").value = j.applyLink || "";
+      document.getElementById("jDesc").value = j.description || "";
+      document.getElementById("jVip").checked = !!j.featured;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function deleteJob(id) {
+      saveJobs(loadJobs().filter(j => j.id !== id));
+      renderTable();
+    }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify({ jobs: loadJobs(), accounts: loadAccounts() }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pakjobshub-backup.json";
+      a.click();
+    }
+    function renderTable() {
+      const jobs = loadJobs();
+      document.getElementById("stTotal").textContent = jobs.length;
+      document.getElementById("stVip").textContent = jobs.filter(j => j.featured).length;
+      document.getElementById("stGovt").textContent = jobs.filter(j => j.category === "Government").length;
+      document.getElementById("stOther").textContent = jobs.filter(j => ["Private", "IT & Software", "Banking"].includes(j.category)).length;
+      const tb = document.getElementById("jobsTable");
+      tb.innerHTML = "";
+      jobs.forEach(j => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${j.title}</strong><br><span class="muted">${j.org || ""}</span></td>
+          <td>${j.city} / ${j.category}</td>
+          <td>${j.deadline || "-"}</td>
+          <td>
+            <button class="btn" onclick="editJob('${j.id}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteJob('${j.id}')">Delete</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+    document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+  </script>
+</body>
+</html>
